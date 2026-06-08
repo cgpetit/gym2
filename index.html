@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>GymAI Tracker · DXC Technology</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dxc-orange: #FF6B35; --dxc-blue: #0076CE;
+      --dxc-gradient: linear-gradient(135deg, #FF6B35, #0076CE);
+      --green: #16A34A; --red: #DC2626;
+      --t1: #111827; --t2: #4B5563; --t3: #9CA3AF;
+      --border: #E5E7EB; --card: #ffffff; --shadow: rgba(0,0,0,0.07);
+      --radius: 18px; --radius-sm: 10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif; color: var(--t1); min-height: 100vh;
+      background: radial-gradient(1100px 540px at -6% -8%, #FFF0E8 0%, transparent 60%),
+                  radial-gradient(800px 500px at 108% 5%, #E8F4FF 0%, transparent 56%),
+                  linear-gradient(135deg, #F6F8FB, #FFF7F3 46%, #EEF6FF);
+    }
+    header {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 12px 20px; border-bottom: 3px solid transparent;
+      border-image: var(--dxc-gradient) 1; background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 200;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 10px; font-weight: 600; color: var(--t2); }
+    .header-center { font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dxc-orange); background: #FFF0E8; border: 1px solid #FFD4C2; border-radius: 999px; padding: 4px 12px; }
+    .header-right { display: flex; justify-content: flex-end; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; z-index: 200; padding-bottom: env(safe-area-inset-bottom); }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 9px 4px 7px; cursor: pointer; gap: 2px; border: none; background: none; font-family: 'DM Sans', sans-serif; }
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item .nav-label { font-size: 10px; font-weight: 700; color: var(--t3); letter-spacing: 0.04em; }
+    .nav-item.active .nav-label { color: var(--dxc-orange); }
+    .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--dxc-orange); margin-top: 1px; opacity: 0; }
+    .nav-item.active .nav-dot { opacity: 1; }
+    main { max-width: 480px; margin: 0 auto; padding: 14px 13px 88px; }
+    .view { display: none; animation: fadeUp 0.28s ease both; }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 2px 14px var(--shadow); margin-bottom: 12px; position: relative; overflow: hidden; }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .card-primary::before { background: var(--dxc-gradient); }
+    .card-success::before { background: linear-gradient(90deg,var(--green),var(--dxc-blue)); }
+    .card-info::before { background: linear-gradient(90deg,var(--dxc-blue),var(--green)); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:10px 18px; border-radius:999px; border:none; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.18s; }
+    .btn-primary { background:var(--dxc-gradient); color:#fff; }
+    .btn-primary:active { opacity:0.85; }
+    .btn-outline { background:none; border:1.5px solid var(--border); color:var(--t2); }
+    .btn-full { width:100%; }
+    .btn-sm { padding:7px 13px; font-size:11.5px; }
+    .btn-green { background:linear-gradient(135deg,var(--green),#15803D); color:#fff; }
+    label { font-size:11.5px; font-weight:700; color:var(--t2); letter-spacing:0.05em; text-transform:uppercase; display:block; margin-bottom:4px; }
+    input,select,textarea { width:100%; padding:9px 13px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:14px; background:#fff; color:var(--t1); outline:none; transition:border-color 0.2s; }
+    input:focus,select:focus,textarea:focus { border-color:var(--dxc-orange); }
+    .form-group { margin-bottom:12px; }
+    .input-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; }
+    .badge-orange { background:#FFF0E8; color:var(--dxc-orange); border:1px solid #FFD4C2; }
+    .badge-blue { background:#EFF6FF; color:var(--dxc-blue); border:1px solid #BFDBFE; }
+    .badge-green { background:#F0FDF4; color:var(--green); border:1px solid #BBF7D0; }
+    .badge-gray { background:#F3F4F6; color:var(--t3); border:1px solid #E5E7EB; }
+    .stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; text-align:center; box-shadow:0 2px 8px var(--shadow); }
+    .stat-value { font-size:26px; font-weight:800; background:var(--dxc-gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-label { font-size:10.5px; font-weight:600; color:var(--t2); margin-top:2px; text-transform:uppercase; letter-spacing:0.05em; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:500; align-items:flex-end; }
+    .modal-overlay.open { display:flex; }
+    .modal-sheet { background:#fff; border-radius:24px 24px 0 0; width:100%; max-height:94vh; overflow-y:auto; padding:14px 18px 36px; animation:slideUp 0.3s cubic-bezier(0.32,0.72,0,1) both; }
+    @keyframes slideUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+    .modal-handle { width:36px; height:4px; background:#E5E7EB; border-radius:2px; margin:0 auto 16px; }
+    .chip-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .chip { padding:5px 13px; border-radius:999px; border:1.5px solid var(--border); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.15s; background:none; font-family:'DM Sans',sans-serif; color:var(--t2); }
+    .chip.selected { background:#FFF0E8; border-color:var(--dxc-orange); color:var(--dxc-orange); }
+    .week-row { display:flex; gap:5px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+    .week-day { flex-shrink:0; width:42px; display:flex; flex-direction:column; align-items:center; padding:7px 4px; border-radius:12px; cursor:pointer; transition:all 0.15s; border:1.5px solid var(--border); }
+    .week-day .wd-label { font-size:9.5px; font-weight:700; color:var(--t3); text-transform:uppercase; }
+    .week-day .wd-num { font-size:16px; font-weight:800; margin:2px 0; }
+    .week-day .wd-dot { width:5px; height:5px; border-radius:50%; background:transparent; }
+    .week-day.active { background:var(--dxc-gradient); border-color:transparent; }
+    .week-day.active .wd-label, .week-day.active .wd-num { color:#fff; }
+    .week-day.has-workout .wd-dot { background:var(--dxc-orange); }
+    .week-day.active .wd-dot { background:rgba(255,255,255,0.7); }
+    .section-title { font-size:10.5px; font-weight:800; color:var(--t3); letter-spacing:0.12em; text-transform:uppercase; margin:18px 0 9px; }
+    .ex-row { display:flex; align-items:center; gap:11px; padding:9px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+    .ex-row:last-child { border-bottom:none; }
+    .ex-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:#FFF0E8; }
+    .ex-info { flex:1; }
+    .ex-info .ex-name { font-size:13px; font-weight:700; }
+    .ex-info .ex-meta { font-size:11px; color:var(--t2); margin-top:2px; }
+    .ex-check { width:24px; height:24px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; font-size:12px; }
+    .ex-check.done { background:var(--green); border-color:var(--green); color:#fff; }
+    .day-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:10px; box-shadow:0 2px 8px var(--shadow); }
+    .day-header { padding:14px 16px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; user-select:none; }
+    .day-header h3 { font-size:14px; font-weight:800; }
+    .day-body { padding:0 16px 14px; }
+    .day-collapsed .day-body { display:none; }
+    .set-row { display:grid; grid-template-columns:auto 1fr 1fr auto; gap:7px; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); }
+    .set-row:last-child { border-bottom:none; }
+    .set-num { width:26px; height:26px; border-radius:50%; background:var(--dxc-gradient); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+    .set-row input { padding:7px 9px; font-size:14px; text-align:center; }
+    .heatmap-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+    .heat-cell { aspect-ratio:1; border-radius:4px; background:#F3F4F6; }
+    .heat-cell.l1 { background:#FFEDE3; }
+    .heat-cell.l2 { background:#FFA882; }
+    .heat-cell.l3 { background:var(--dxc-orange); }
+    .ai-bubble { padding:11px 14px; border-radius:16px; margin-bottom:9px; max-width:90%; font-size:13px; line-height:1.55; }
+    .ai-bubble.ai { background:linear-gradient(135deg,#FFF0E8,#E8F4FF); border:1px solid #FFD4C2; align-self:flex-start; }
+    .ai-bubble.user { background:var(--dxc-gradient); color:#fff; align-self:flex-end; margin-left:auto; }
+    .chat-area { display:flex; flex-direction:column; min-height:180px; }
+    .chat-input-row { display:flex; gap:7px; margin-top:9px; }
+    .chat-input-row input { border-radius:999px; }
+    .typing { display:flex; gap:4px; padding:11px 14px; align-items:center; }
+    .typing span { width:7px; height:7px; border-radius:50%; background:var(--dxc-orange); animation:bounce 1.2s infinite; }
+    .typing span:nth-child(2){animation-delay:0.2s;} .typing span:nth-child(3){animation-delay:0.4s;}
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-8px);} }
+    .toast { position:fixed; bottom:88px; left:50%; transform:translateX(-50%) translateY(16px); background:#111827; color:#fff; padding:10px 20px; border-radius:999px; font-size:12.5px; font-weight:700; z-index:600; opacity:0; transition:all 0.28s; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .loading-overlay { display:none; position:fixed; inset:0; background:rgba(255,255,255,0.88); backdrop-filter:blur(6px); z-index:400; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+    .loading-overlay.open { display:flex; }
+    .spinner { width:44px; height:44px; border:4px solid #FFD4C2; border-top-color:var(--dxc-orange); border-radius:50%; animation:spin 0.8s linear infinite; }
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loading-text { font-size:14px; font-weight:700; color:var(--t2); }
+
+    /* ── EXERCISE ILLUSTRATION ── */
+    .ex-illustration { width:100%; max-width:300px; display:block; margin:0 auto 14px; }
+    .ex-illustration svg { width:100%; height:auto; }
+    /* animation classes */
+    .anim-press { animation: pressMotion 1.8s ease-in-out infinite; transform-origin: center; }
+    .anim-pull { animation: pullMotion 1.8s ease-in-out infinite; transform-origin: center; }
+    .anim-squat { animation: squatMotion 2s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-curl { animation: curlMotion 1.6s ease-in-out infinite; transform-origin: 50% 75%; }
+    .anim-plank { animation: plankBreath 2.5s ease-in-out infinite; transform-origin: center; }
+    .anim-lateral { animation: lateralMotion 1.8s ease-in-out infinite; transform-origin: shoulder; }
+    @keyframes pressMotion { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+    @keyframes pullMotion  { 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+    @keyframes squatMotion { 0%,100%{transform:scaleY(1);} 50%{transform:scaleY(0.88);} }
+    @keyframes curlMotion  { 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(-22deg);} }
+    @keyframes plankBreath { 0%,100%{transform:scaleY(1);} 50%{transform:scaleY(1.03);} }
+    @keyframes lateralMotion { 0%,100%{transform:rotate(0deg);} 50%{transform:rotate(28deg);} }
+
+    .muscle-highlight { fill: #FF6B35; opacity: 0.82; }
+    .muscle-sec { fill: #0076CE; opacity: 0.48; }
+    .body-fill { fill: #F1F3F5; stroke: #CDD1D8; stroke-width:1.5; }
+    .skin { fill: #FDDBB4; stroke: #E8B98A; stroke-width:1; }
+    .shorts { fill: #1E3A5F; }
+    .shoes { fill: #333; }
+    .bar { fill: #9CA3AF; stroke: #6B7280; stroke-width:1; }
+    .weight { fill: #374151; stroke: #1F2937; stroke-width:1; }
+    .bench { fill: #6B7280; }
+    .cable { stroke: #9CA3AF; stroke-width:2; fill:none; }
+    .arrow { fill: #FF6B35; }
+    .guide-line { stroke: #FF6B35; stroke-width:1.5; stroke-dasharray:4,3; fill:none; opacity:0.7; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <img src="https://dxc.com/content/dam/dxc/projects/dxc-com/global/logos/dxc/dxc-logo-png-4x.png" alt="DXC" style="height:24px;width:auto;" onerror="this.style.display='none'" />
+    <div class="brand-text"><span class="brand-title">GymAI</span><span class="brand-sub">Rutina Inteligente</span></div>
+  </div>
+  <span class="header-center">FITNESS TRACKER</span>
+  <div class="header-right"><span id="streakBadge" class="badge badge-orange">🔥 0 días</span></div>
+</header>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-view="home" onclick="switchView('home')"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span><div class="nav-dot"></div></button>
+  <button class="nav-item" data-view="routine" onclick="switchView('routine')"><span class="nav-icon">💪</span><span class="nav-label">Rutina</span><div class="nav-dot"></div></button>
+  <button class="nav-item" data-view="log" onclick="switchView('log')"><span class="nav-icon">📝</span><span class="nav-label">Entreno</span><div class="nav-dot"></div></button>
+  <button class="nav-item" data-view="progress" onclick="switchView('progress')"><span class="nav-icon">📊</span><span class="nav-label">Progreso</span><div class="nav-dot"></div></button>
+  <button class="nav-item" data-view="ai" onclick="switchView('ai')"><span class="nav-icon">🤖</span><span class="nav-label">IA</span><div class="nav-dot"></div></button>
+</nav>
+
+<main>
+  <!-- HOME -->
+  <div id="view-home" class="view active">
+    <div style="margin-bottom:16px;">
+      <p style="font-size:12px;color:var(--t2);font-weight:600;">BUENOS DÍAS 👋</p>
+      <h1 style="font-size:21px;font-weight:800;line-height:1.2;margin-top:2px;">Tu entrenamiento<br><span style="background:var(--dxc-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">de hoy</span></h1>
+    </div>
+    <div class="week-row" id="weekStrip"></div>
+    <div style="margin-top:14px;" id="todayCard"></div>
+    <div class="section-title">Resumen</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="homeWorkoutCount">0</div><div class="stat-label">Entrenamientos</div></div>
+      <div class="stat-card"><div class="stat-value" id="homeStreak">0</div><div class="stat-label">Racha 🔥</div></div>
+      <div class="stat-card"><div class="stat-value" id="homeVolume">0</div><div class="stat-label">Kg totales</div></div>
+      <div class="stat-card"><div class="stat-value" id="homeSets">0</div><div class="stat-label">Series</div></div>
+    </div>
+    <div class="card card-primary" style="cursor:pointer" onclick="switchView('ai')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:28px;">🤖</span>
+        <div><div style="font-size:14px;font-weight:800;">Crear rutina con IA</div><div style="font-size:12px;color:var(--t2);margin-top:2px;">Dime tus objetivos y genero tu plan personalizado</div></div>
+        <span style="margin-left:auto;color:var(--dxc-orange);font-size:18px;">→</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUTINE -->
+  <div id="view-routine" class="view">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h2 style="font-size:17px;font-weight:800;">Mi Rutina</h2>
+      <button class="btn btn-primary btn-sm" onclick="openModal('routineEditorModal')">+ Nuevo día</button>
+    </div>
+    <div id="routineContainer"></div>
+    <div id="routineEmpty" style="text-align:center;padding:36px 16px;display:none;">
+      <div style="font-size:44px;margin-bottom:10px;">📋</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:5px;">Sin rutina todavía</div>
+      <div style="color:var(--t2);font-size:12px;margin-bottom:18px;">Usa la IA para generar tu plan personalizado</div>
+      <button class="btn btn-primary" onclick="switchView('ai')">🤖 Generar con IA</button>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="view-log" class="view">
+    <h2 style="font-size:17px;font-weight:800;margin-bottom:12px;">Registrar Entrenamiento</h2>
+    <div class="card card-primary">
+      <div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Ejercicio activo</div>
+      <div id="activeExerciseName" style="font-size:15px;font-weight:800;">Selecciona un ejercicio</div>
+      <div id="activeExerciseMeta" style="font-size:11.5px;color:var(--t2);margin-top:2px;"></div>
+    </div>
+    <div class="card card-info">
+      <div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:9px;">Series registradas</div>
+      <div id="setsContainer"><div style="text-align:center;color:var(--t3);font-size:13px;padding:10px 0;">Selecciona un ejercicio para empezar</div></div>
+      <button class="btn btn-outline btn-sm" style="margin-top:9px;width:100%;" id="addSetBtn" onclick="addSet()" disabled>+ Añadir serie</button>
+    </div>
+    <div class="section-title">Ejercicios de hoy</div>
+    <div id="logExerciseList"></div>
+    <button class="btn btn-green btn-full" onclick="finishWorkout()" id="finishBtn" style="margin-top:8px;" disabled>✅ Finalizar entrenamiento</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="view-progress" class="view">
+    <h2 style="font-size:17px;font-weight:800;margin-bottom:14px;">Mi Progreso</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="progWorkouts">0</div><div class="stat-label">Sesiones</div></div>
+      <div class="stat-card"><div class="stat-value" id="progStreak">0</div><div class="stat-label">Racha 🔥</div></div>
+    </div>
+    <div class="card card-primary">
+      <div style="font-size:13px;font-weight:800;margin-bottom:9px;">Actividad mensual</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div style="display:flex;gap:7px;margin-top:9px;align-items:center;">
+        <div class="heat-cell" style="width:12px;height:12px;flex-shrink:0;"></div><span style="font-size:10px;color:var(--t3);">Sin entreno</span>
+        <div class="heat-cell l1" style="width:12px;height:12px;flex-shrink:0;"></div><span style="font-size:10px;color:var(--t3);">Poco</span>
+        <div class="heat-cell l3" style="width:12px;height:12px;flex-shrink:0;"></div><span style="font-size:10px;color:var(--t3);">Completo</span>
+      </div>
+    </div>
+    <div class="section-title">Historial</div>
+    <div id="workoutHistory"></div>
+  </div>
+
+  <!-- AI -->
+  <div id="view-ai" class="view">
+    <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">Asistente IA 🤖</h2>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:13px;">Cuéntame tus objetivos y creo tu rutina personalizada</p>
+    <div class="card card-primary">
+      <div style="font-size:13px;font-weight:800;margin-bottom:11px;">Configurar mi rutina</div>
+      <div class="form-group"><label>Objetivo</label>
+        <div class="chip-row" id="goalChips">
+          <button class="chip" data-val="fuerza" onclick="selectChip(this,'goalChips')">💪 Fuerza</button>
+          <button class="chip" data-val="hipertrofia" onclick="selectChip(this,'goalChips')">📈 Hipertrofia</button>
+          <button class="chip" data-val="pérdida de grasa" onclick="selectChip(this,'goalChips')">🔥 Definición</button>
+          <button class="chip" data-val="resistencia" onclick="selectChip(this,'goalChips')">🏃 Resistencia</button>
+          <button class="chip" data-val="bienestar" onclick="selectChip(this,'goalChips')">🌱 Bienestar</button>
+        </div>
+      </div>
+      <div class="form-group"><label>Días/semana</label>
+        <div class="chip-row" id="daysChips">
+          <button class="chip" data-val="3" onclick="selectChip(this,'daysChips')">3 días</button>
+          <button class="chip" data-val="4" onclick="selectChip(this,'daysChips')">4 días</button>
+          <button class="chip" data-val="5" onclick="selectChip(this,'daysChips')">5 días</button>
+          <button class="chip" data-val="6" onclick="selectChip(this,'daysChips')">6 días</button>
+        </div>
+      </div>
+      <div class="form-group"><label>Nivel</label>
+        <div class="chip-row" id="levelChips">
+          <button class="chip" data-val="principiante" onclick="selectChip(this,'levelChips')">🟢 Principiante</button>
+          <button class="chip" data-val="intermedio" onclick="selectChip(this,'levelChips')">🟡 Intermedio</button>
+          <button class="chip" data-val="avanzado" onclick="selectChip(this,'levelChips')">🔴 Avanzado</button>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="form-group" style="margin-bottom:0"><label>Equipo</label>
+          <select id="equipSelect"><option>Gimnasio completo</option><option>Mancuernas y barra</option><option>Solo mancuernas</option><option>Calistenia</option><option>Bandas elásticas</option></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0"><label>Duración (min)</label>
+          <input type="number" id="durationInput" value="60" min="20" max="120" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px;"><label>Notas (lesiones, etc.)</label>
+        <textarea id="notesInput" rows="2" placeholder="Ej: dolor de rodilla, evitar impacto"></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:4px;" onclick="generateRoutineWithAI()">🚀 Generar mi rutina con IA</button>
+    </div>
+    <div class="section-title">Chat con IA</div>
+    <div class="card" style="padding:14px;">
+      <div class="chat-area" id="chatArea">
+        <div class="ai-bubble ai">¡Hola! Soy tu asistente de fitness. Puedo crear rutinas, explicar ejercicios con detalle técnico y darte consejos. ¿En qué te ayudo? 💪</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Pregúntame algo..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn btn-primary btn-sm" onclick="sendChat()">→</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- EXERCISE DETAIL MODAL -->
+<div class="modal-overlay" id="exerciseModal" onclick="if(event.target===this)closeModal('exerciseModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="exerciseModalContent"></div>
+    <button class="btn btn-outline btn-full" style="margin-top:12px;" onclick="closeModal('exerciseModal')">Cerrar</button>
+  </div>
+</div>
+
+<!-- ROUTINE EDITOR MODAL -->
+<div class="modal-overlay" id="routineEditorModal" onclick="if(event.target===this)closeModal('routineEditorModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:14px;">Nuevo día</div>
+    <div class="form-group"><label>Nombre del día</label><input type="text" id="routineDayName" placeholder="Ej: Lunes – Pecho y Tríceps" /></div>
+    <div class="form-group"><label>Grupo muscular</label>
+      <select id="routineDayMuscle"><option>Pecho</option><option>Espalda</option><option>Piernas</option><option>Hombros</option><option>Brazos</option><option>Core</option><option>Cuerpo completo</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button class="btn btn-outline btn-full" onclick="closeModal('routineEditorModal')">Cancelar</button>
+      <button class="btn btn-primary btn-full" onclick="saveRoutineDay()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Generando rutina…</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// EXERCISE ILLUSTRATIONS (SVG inline)
+// ═══════════════════════════════════
+const illustrations = {
+
+press_banca: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bench -->
+  <rect x="30" y="130" width="200" height="18" rx="6" class="bench"/>
+  <rect x="40" y="148" width="16" height="30" rx="4" class="bench"/>
+  <rect x="204" y="148" width="16" height="30" rx="4" class="bench"/>
+  <!-- Body lying -->
+  <g class="anim-press">
+    <!-- Torso -->
+    <rect x="80" y="100" width="110" height="34" rx="10" class="body-fill"/>
+    <!-- Chest highlight -->
+    <ellipse cx="120" cy="117" rx="28" ry="14" class="muscle-highlight"/>
+    <ellipse cx="158" cy="117" rx="22" ry="12" class="muscle-highlight"/>
+    <!-- Shoulders secondary -->
+    <ellipse cx="88" cy="115" rx="14" ry="11" class="muscle-sec"/>
+    <!-- Head -->
+    <circle cx="200" cy="114" r="16" class="skin"/>
+    <!-- Arms up holding bar -->
+    <line x1="90" y1="108" x2="75" y2="72" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <line x1="160" y1="108" x2="175" y2="72" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <!-- Triceps secondary -->
+    <ellipse cx="83" cy="90" rx="8" ry="18" transform="rotate(-20,83,90)" class="muscle-sec"/>
+    <ellipse cx="167" cy="90" rx="8" ry="18" transform="rotate(20,167,90)" class="muscle-sec"/>
+    <!-- Bar -->
+    <rect x="50" y="67" width="170" height="8" rx="4" class="bar"/>
+    <!-- Weights -->
+    <rect x="46" y="56" width="14" height="30" rx="3" class="weight"/>
+    <rect x="214" y="56" width="14" height="30" rx="3" class="weight"/>
+    <!-- Legs -->
+    <rect x="85" y="130" width="28" height="50" rx="8" class="body-fill"/>
+    <rect x="155" y="130" width="28" height="50" rx="8" class="body-fill"/>
+  </g>
+  <!-- Arrow indicating movement -->
+  <path d="M140 55 L140 40 L134 47 M140 40 L146 47" class="guide-line"/>
+  <!-- Labels -->
+  <text x="105" y="192" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35" text-anchor="middle">PECTORAL</text>
+  <text x="185" y="192" font-family="DM Sans,sans-serif" font-size="11" font-weight="700" fill="#0076CE" text-anchor="middle">TRÍCEPS</text>
+  <text x="140" y="35" font-family="DM Sans,sans-serif" font-size="10" fill="#9CA3AF" text-anchor="middle">↑ recorrido</text>
+</svg>`,
+
+press_inclinado: `<svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Inclined bench -->
+  <rect x="30" y="140" width="160" height="14" rx="5" class="bench" transform="rotate(-25,110,147)"/>
+  <rect x="160" y="100" width="50" height="14" rx="5" class="bench" transform="rotate(-25,185,107)"/>
+  <rect x="35" y="154" width="14" height="34" rx="4" class="bench"/>
+  <rect x="158" y="154" width="14" height="34" rx="4" class="bench"/>
+  <g class="anim-press">
+    <!-- Body inclined -->
+    <rect x="60" y="88" width="105" height="32" rx="10" class="body-fill" transform="rotate(-25,112,104)"/>
+    <!-- Upper chest highlight -->
+    <ellipse cx="95" cy="98" rx="26" ry="13" class="muscle-highlight" transform="rotate(-25,95,98)"/>
+    <ellipse cx="130" cy="90" rx="20" ry="11" class="muscle-highlight" transform="rotate(-25,130,90)"/>
+    <!-- Front delt secondary -->
+    <ellipse cx="74" cy="106" rx="12" ry="10" class="muscle-sec" transform="rotate(-25,74,106)"/>
+    <!-- Head -->
+    <circle cx="170" cy="82" r="15" class="skin"/>
+    <!-- Arms -->
+    <line x1="75" y1="100" x2="62" y2="68" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <line x1="145" y1="86" x2="158" y2="56" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <!-- Bar -->
+    <rect x="40" y="58" width="168" height="7" rx="3" class="bar"/>
+    <rect x="36" y="48" width="13" height="26" rx="3" class="weight"/>
+    <rect x="208" y="48" width="13" height="26" rx="3" class="weight"/>
+    <!-- Legs -->
+    <rect x="55" y="120" width="24" height="48" rx="7" class="body-fill" transform="rotate(-25,67,144)"/>
+    <rect x="85" y="120" width="24" height="48" rx="7" class="body-fill" transform="rotate(-25,97,144)"/>
+  </g>
+  <path d="M124 46 L124 30 M118 38 L124 30 L130 38" class="guide-line"/>
+  <text x="95" y="200" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35" text-anchor="middle">PECTO SUPERIOR</text>
+  <text x="190" y="200" font-family="DM Sans,sans-serif" font-size="11" fill="#9CA3AF" text-anchor="middle">Inclinación 30-45°</text>
+</svg>`,
+
+aperturas: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bench -->
+  <rect x="80" y="128" width="140" height="16" rx="6" class="bench"/>
+  <rect x="90" y="144" width="14" height="28" rx="4" class="bench"/>
+  <rect x="196" y="144" width="14" height="28" rx="4" class="bench"/>
+  <!-- Body -->
+  <rect x="108" y="98" width="84" height="32" rx="10" class="body-fill"/>
+  <!-- Pecs highlight -->
+  <ellipse cx="136" cy="114" rx="22" ry="12" class="muscle-highlight"/>
+  <ellipse cx="164" cy="114" rx="22" ry="12" class="muscle-highlight"/>
+  <!-- Head -->
+  <circle cx="196" cy="112" r="14" class="skin"/>
+  <!-- Arms wide open (fly position) -->
+  <g class="anim-lateral">
+    <line x1="112" y1="112" x2="55" y2="95" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="50" cy="93" r="9" class="weight"/>
+    <line x1="188" y1="112" x2="245" y2="95" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="250" cy="93" r="9" class="weight"/>
+  </g>
+  <!-- Arc showing movement -->
+  <path d="M60 90 Q150 60 240 90" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="5,4" fill="none" opacity="0.6"/>
+  <path d="M60 110 Q150 130 240 110" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5,4" fill="none" opacity="0.4"/>
+  <!-- Legs -->
+  <rect x="112" y="127" width="24" height="44" rx="7" class="body-fill"/>
+  <rect x="164" y="127" width="24" height="44" rx="7" class="body-fill"/>
+  <text x="90" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">PECTO EXTERNO</text>
+  <text x="90" y="82" font-family="DM Sans,sans-serif" font-size="10" fill="#9CA3AF">leve flexión en codos</text>
+</svg>`,
+
+fondos: `<svg viewBox="0 0 260 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Parallel bars -->
+  <rect x="20" y="90" width="14" height="100" rx="4" class="bar"/>
+  <rect x="226" y="90" width="14" height="100" rx="4" class="bar"/>
+  <rect x="14" y="86" width="26" height="10" rx="5" class="bar"/>
+  <rect x="220" y="86" width="26" height="10" rx="5" class="bar"/>
+  <!-- Vertical support lines -->
+  <rect x="20" y="90" width="8" height="100" rx="3" class="bench"/>
+  <rect x="232" y="90" width="8" height="100" rx="3" class="bench"/>
+  <!-- Body suspended -->
+  <g class="anim-press">
+    <!-- Torso leaning forward slightly -->
+    <rect x="105" y="60" width="50" height="70" rx="12" class="body-fill" transform="rotate(12,130,95)"/>
+    <!-- Chest/lower pec highlight -->
+    <ellipse cx="118" cy="82" rx="18" ry="13" class="muscle-highlight" transform="rotate(12,118,82)"/>
+    <ellipse cx="142" cy="88" rx="16" ry="11" class="muscle-highlight" transform="rotate(12,142,88)"/>
+    <!-- Triceps secondary -->
+    <ellipse cx="100" cy="95" rx="10" ry="20" class="muscle-sec" transform="rotate(-10,100,95)"/>
+    <ellipse cx="160" cy="95" rx="10" ry="20" class="muscle-sec" transform="rotate(10,160,95)"/>
+    <!-- Head -->
+    <circle cx="136" cy="46" r="15" class="skin"/>
+    <!-- Arms -->
+    <line x1="108" y1="78" x2="27" y2="90" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="152" y1="78" x2="233" y2="90" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Legs hanging/bent -->
+    <rect x="110" y="127" width="20" height="50" rx="7" class="body-fill" transform="rotate(10,120,152)"/>
+    <rect x="132" y="127" width="20" height="50" rx="7" class="body-fill" transform="rotate(-10,142,152)"/>
+  </g>
+  <path d="M130 178 L130 192 M124 185 L130 192 L136 185" class="guide-line"/>
+  <text x="80" y="205" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">PECTO INF.</text>
+  <text x="160" y="205" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">TRÍCEPS</text>
+</svg>`,
+
+dominadas: `<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Pull-up bar -->
+  <rect x="20" y="28" width="220" height="12" rx="6" class="bar"/>
+  <rect x="20" y="18" width="8" height="30" rx="4" class="bench"/>
+  <rect x="232" y="18" width="8" height="30" rx="4" class="bench"/>
+  <!-- Body hanging, pulled up -->
+  <g class="anim-pull">
+    <!-- Lats highlight (wide V) -->
+    <path d="M98 68 Q70 100 82 140 Q108 148 120 130 L120 68 Z" class="muscle-highlight"/>
+    <path d="M162 68 Q190 100 178 140 Q152 148 140 130 L140 68 Z" class="muscle-highlight"/>
+    <!-- Torso -->
+    <rect x="100" y="68" width="60" height="72" rx="12" class="body-fill"/>
+    <!-- Biceps secondary -->
+    <ellipse cx="90" cy="58" rx="10" ry="18" class="muscle-sec" transform="rotate(-15,90,58)"/>
+    <ellipse cx="170" cy="58" rx="10" ry="18" class="muscle-sec" transform="rotate(15,170,58)"/>
+    <!-- Rhomboids -->
+    <ellipse cx="130" cy="80" rx="22" ry="10" class="muscle-sec" opacity="0.7"/>
+    <!-- Head -->
+    <circle cx="130" cy="52" r="15" class="skin"/>
+    <!-- Arms up gripping bar -->
+    <line x1="104" y1="72" x2="84" y2="36" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <line x1="156" y1="72" x2="176" y2="36" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <!-- Hands -->
+    <circle cx="83" cy="34" r="7" class="skin"/>
+    <circle cx="177" cy="34" r="7" class="skin"/>
+    <!-- Legs -->
+    <rect x="110" y="138" width="20" height="52" rx="7" class="body-fill"/>
+    <rect x="132" y="138" width="20" height="52" rx="7" class="body-fill"/>
+  </g>
+  <path d="M130 195 L130 210 M124 202 L130 210 L136 202" class="guide-line" opacity="0.4"/>
+  <text x="74" y="215" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DORSAL ANCHO</text>
+  <text x="182" y="215" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">BÍCEPS</text>
+</svg>`,
+
+remo_barra: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Inclined body (bent-over row) -->
+  <!-- Floor reference -->
+  <line x1="20" y1="178" x2="260" y2="178" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Body bent 45° -->
+  <rect x="90" y="80" width="100" height="32" rx="10" class="body-fill" transform="rotate(45,140,96)"/>
+  <!-- Back/lats highlight -->
+  <rect x="95" y="82" width="90" height="26" rx="9" class="muscle-highlight" transform="rotate(45,140,95)"/>
+  <!-- Rhomboids / mid trap secondary -->
+  <ellipse cx="140" cy="95" rx="30" ry="12" class="muscle-sec" transform="rotate(45,140,95)"/>
+  <!-- Head -->
+  <circle cx="195" cy="55" r="15" class="skin"/>
+  <!-- Torso line (spine) -->
+  <line x1="190" y1="68" x2="100" y2="158" stroke="#CDD1D8" stroke-width="3"/>
+  <!-- Arms hanging then pulling -->
+  <g class="anim-pull">
+    <line x1="115" y1="128" x2="90" y2="158" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="158" y1="110" x2="175" y2="148" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <!-- Bar -->
+  <rect x="72" y="155" width="120" height="7" rx="3" class="bar"/>
+  <rect x="66" y="147" width="12" height="22" rx="3" class="weight"/>
+  <rect x="186" y="147" width="12" height="22" rx="3" class="weight"/>
+  <!-- Legs -->
+  <rect x="105" y="155" width="20" height="22" rx="6" class="body-fill"/>
+  <rect x="135" y="155" width="20" height="22" rx="6" class="body-fill"/>
+  <!-- Feet -->
+  <rect x="103" y="172" width="24" height="8" rx="3" class="shoes"/>
+  <rect x="133" y="172" width="24" height="8" rx="3" class="shoes"/>
+  <!-- Arrow showing pull direction -->
+  <path d="M132 110 L132 95 M126 102 L132 95 L138 102" class="guide-line"/>
+  <text x="60" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DORSAL</text>
+  <text x="130" y="195" font-family="DM Sans,sans-serif" font-size="11" fill="#9CA3AF">espalda a 45°</text>
+</svg>`,
+
+jalones: `<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Machine cable top -->
+  <rect x="15" y="10" width="230" height="12" rx="5" class="bench"/>
+  <path d="M130 22 L130 65" class="cable"/>
+  <!-- Bar handle -->
+  <rect x="70" y="62" width="120" height="8" rx="4" class="bar"/>
+  <!-- Seat -->
+  <rect x="90" y="148" width="80" height="14" rx="6" class="bench"/>
+  <rect x="100" y="162" width="60" height="8" rx="4" class="bench"/>
+  <!-- Body seated -->
+  <rect x="100" y="82" width="60" height="68" rx="12" class="body-fill"/>
+  <!-- Lats highlight (contracting) -->
+  <path d="M103 90 Q82 115 90 138 Q110 145 118 130 L118 90 Z" class="muscle-highlight"/>
+  <path d="M157 90 Q178 115 170 138 Q150 145 142 130 L142 90 Z" class="muscle-highlight"/>
+  <!-- Head -->
+  <circle cx="130" cy="68" r="14" class="skin"/>
+  <!-- Arms pulling down -->
+  <g class="anim-pull">
+    <line x1="104" y1="90" x2="76" y2="68" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="156" y1="90" x2="184" y2="68" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Biceps secondary -->
+    <ellipse cx="88" cy="80" rx="8" ry="16" class="muscle-sec" transform="rotate(-30,88,80)"/>
+    <ellipse cx="172" cy="80" rx="8" ry="16" class="muscle-sec" transform="rotate(30,172,80)"/>
+  </g>
+  <!-- Legs -->
+  <rect x="100" y="148" width="24" height="46" rx="7" class="body-fill"/>
+  <rect x="136" y="148" width="24" height="46" rx="7" class="body-fill"/>
+  <rect x="98" y="188" width="28" height="10" rx="3" class="shoes"/>
+  <rect x="134" y="188" width="28" height="10" rx="3" class="shoes"/>
+  <path d="M130 80 L130 62 M124 70 L130 62 L136 70" class="guide-line"/>
+  <text x="68" y="215" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DORSAL ANCHO</text>
+  <text x="188" y="215" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">BÍCEPS</text>
+</svg>`,
+
+remo_mancuerna: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Bench for support -->
+  <rect x="30" y="120" width="140" height="16" rx="6" class="bench"/>
+  <rect x="38" y="136" width="14" height="28" rx="4" class="bench"/>
+  <rect x="148" y="136" width="14" height="28" rx="4" class="bench"/>
+  <!-- Body: knee and hand on bench -->
+  <!-- Torso horizontal -->
+  <rect x="60" y="80" width="110" height="32" rx="10" class="body-fill" transform="rotate(-5,115,96)"/>
+  <!-- Lat highlight one side -->
+  <path d="M65 84 Q45 102 55 120 Q75 128 88 112 L88 84 Z" class="muscle-highlight"/>
+  <!-- Supporting arm -->
+  <line x1="64" y1="102" x2="46" y2="120" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+  <!-- Knee on bench -->
+  <rect x="90" y="116" width="28" height="20" rx="8" class="body-fill"/>
+  <!-- Head -->
+  <circle cx="178" cy="85" r="15" class="skin"/>
+  <!-- Pulling arm with dumbbell -->
+  <g class="anim-pull">
+    <line x1="158" y1="95" x2="195" y2="118" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Dumbbell -->
+    <rect x="190" y="112" width="30" height="8" rx="3" class="bar"/>
+    <rect x="186" y="107" width="10" height="18" rx="3" class="weight"/>
+    <rect x="214" y="107" width="10" height="18" rx="3" class="weight"/>
+  </g>
+  <!-- Standing leg -->
+  <rect x="120" y="128" width="22" height="36" rx="7" class="body-fill"/>
+  <rect x="118" y="158" width="26" height="8" rx="3" class="shoes"/>
+  <path d="M160 80 L160 65 M154 73 L160 65 L166 73" class="guide-line"/>
+  <text x="30" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DORSAL UNILATERAL</text>
+  <text x="30" y="207" font-family="DM Sans,sans-serif" font-size="10" fill="#9CA3AF">codo al techo</text>
+</svg>`,
+
+sentadilla: `<svg viewBox="0 0 260 230" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="210" x2="240" y2="210" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Bar on shoulders -->
+  <rect x="40" y="68" width="180" height="8" rx="4" class="bar"/>
+  <rect x="36" y="58" width="14" height="26" rx="3" class="weight"/>
+  <rect x="210" y="58" width="14" height="26" rx="3" class="weight"/>
+  <!-- Squatting body -->
+  <g class="anim-squat">
+    <!-- Torso -->
+    <rect x="98" y="76" width="64" height="56" rx="12" class="body-fill"/>
+    <!-- Quads highlight -->
+    <rect x="95" y="135" width="30" height="58" rx="9" class="muscle-highlight"/>
+    <rect x="136" y="135" width="30" height="58" rx="9" class="muscle-highlight"/>
+    <!-- Glutes secondary -->
+    <ellipse cx="110" cy="138" rx="18" ry="14" class="muscle-sec"/>
+    <ellipse cx="152" cy="138" rx="18" ry="14" class="muscle-sec"/>
+    <!-- Head -->
+    <circle cx="130" cy="62" r="15" class="skin"/>
+    <!-- Arms extended forward for balance -->
+    <line x1="100" y1="96" x2="70" y2="108" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <line x1="160" y1="96" x2="190" y2="108" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <!-- Calves -->
+    <rect x="98" y="190" width="24" height="20" rx="6" class="body-fill"/>
+    <rect x="140" y="190" width="24" height="20" rx="6" class="body-fill"/>
+    <!-- Feet -->
+    <rect x="92" y="204" width="30" height="8" rx="3" class="shoes"/>
+    <rect x="138" y="204" width="30" height="8" rx="3" class="shoes"/>
+  </g>
+  <!-- Depth guideline: knee angle -->
+  <path d="M97 195 Q82 160 95 135" class="guide-line" opacity="0.5"/>
+  <!-- Knee-to-toe line -->
+  <line x1="96" y1="135" x2="92" y2="207" stroke="#FF6B35" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+  <text x="60" y="225" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">CUÁDRICEPS</text>
+  <text x="176" y="225" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">GLÚTEOS</text>
+</svg>`,
+
+peso_muerto: `<svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="200" x2="260" y2="200" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Bar on floor -->
+  <rect x="50" y="180" width="180" height="10" rx="4" class="bar"/>
+  <rect x="42" y="162" width="18" height="36" rx="5" class="weight"/>
+  <rect x="220" y="162" width="18" height="36" rx="5" class="weight"/>
+  <!-- Body lifting (hinged at hips) -->
+  <g class="anim-pull">
+    <!-- Torso inclined -->
+    <rect x="95" y="88" width="55" height="80" rx="12" class="body-fill" transform="rotate(18,122,128)"/>
+    <!-- Back (erectors/spinal) highlight -->
+    <rect x="104" y="92" width="36" height="68" rx="9" class="muscle-highlight" transform="rotate(18,122,126)"/>
+    <!-- Hamstrings highlight -->
+    <rect x="95" y="148" width="28" height="44" rx="8" class="muscle-highlight"/>
+    <rect x="132" y="148" width="28" height="44" rx="8" class="muscle-highlight"/>
+    <!-- Glutes secondary -->
+    <ellipse cx="110" cy="150" rx="18" ry="12" class="muscle-sec"/>
+    <ellipse cx="148" cy="150" rx="18" ry="12" class="muscle-sec"/>
+    <!-- Head -->
+    <circle cx="148" cy="74" r="14" class="skin"/>
+    <!-- Arms gripping bar -->
+    <line x1="104" y1="120" x2="88" y2="182" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="140" y1="112" x2="158" y2="176" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Calves -->
+    <rect x="95" y="190" width="22" height="10" rx="4" class="body-fill"/>
+    <rect x="132" y="190" width="22" height="10" rx="4" class="body-fill"/>
+    <!-- Feet -->
+    <rect x="88" y="196" width="30" height="6" rx="3" class="shoes"/>
+    <rect x="128" y="196" width="30" height="6" rx="3" class="shoes"/>
+  </g>
+  <!-- Neutral spine indicator -->
+  <path d="M148 78 Q145 120 140 162" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="4,3" fill="none" opacity="0.6"/>
+  <text x="20" y="26" font-family="DM Sans,sans-serif" font-size="10" fill="#FF6B35" font-weight="700">⚠ Espalda neutra</text>
+  <text x="60" y="218" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">ISQUIOS</text>
+  <text x="160" y="218" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">LUMBAR</text>
+</svg>`,
+
+prensa: `<svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Leg press machine frame -->
+  <rect x="20" y="40" width="240" height="12" rx="5" class="bench"/>
+  <rect x="20" y="40" width="12" height="130" rx="5" class="bench"/>
+  <rect x="248" y="40" width="12" height="130" rx="5" class="bench"/>
+  <!-- Seat -->
+  <rect x="60" y="140" width="100" height="18" rx="6" class="bench" transform="rotate(-30,110,149)"/>
+  <!-- Footplate -->
+  <rect x="155" y="38" width="80" height="48" rx="8" class="bar" transform="rotate(60,195,62)"/>
+  <!-- Body seated reclined -->
+  <rect x="50" y="100" width="80" height="36" rx="10" class="body-fill" transform="rotate(-30,90,118)"/>
+  <!-- Head -->
+  <circle cx="42" cy="93" r="14" class="skin"/>
+  <!-- Legs pushing (quads highlight) -->
+  <g class="anim-press">
+    <rect x="108" y="95" width="24" height="68" rx="8" class="muscle-highlight" transform="rotate(50,120,129)"/>
+    <rect x="136" y="85" width="24" height="68" rx="8" class="muscle-highlight" transform="rotate(50,148,119)"/>
+    <!-- Lower legs -->
+    <rect x="158" y="72" width="18" height="50" rx="7" class="body-fill" transform="rotate(20,167,97)"/>
+    <rect x="174" y="64" width="18" height="50" rx="7" class="body-fill" transform="rotate(20,183,89)"/>
+    <!-- Feet on platform -->
+    <rect x="178" y="60" width="28" height="9" rx="4" class="shoes" transform="rotate(60,192,64)"/>
+    <rect x="194" y="46" width="28" height="9" rx="4" class="shoes" transform="rotate(60,208,50)"/>
+  </g>
+  <!-- Arrow -->
+  <path d="M200 100 L215 85 M209 100 L215 85 L215 97" class="guide-line"/>
+  <text x="60" y="200" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">CUÁDRICEPS</text>
+  <text x="170" y="200" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">GLÚTEOS</text>
+</svg>`,
+
+curl_femoral: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Machine bench -->
+  <rect x="30" y="90" width="190" height="18" rx="6" class="bench"/>
+  <rect x="40" y="108" width="14" height="28" rx="4" class="bench"/>
+  <rect x="200" y="108" width="14" height="28" rx="4" class="bench"/>
+  <!-- Roller/pad -->
+  <circle cx="210" cy="160" r="14" class="bar"/>
+  <!-- Body lying face down -->
+  <rect x="70" y="70" width="130" height="30" rx="10" class="body-fill"/>
+  <!-- Hamstrings highlight -->
+  <rect x="68" y="98" width="52" height="50" rx="9" class="muscle-highlight"/>
+  <rect x="130" y="98" width="52" height="50" rx="9" class="muscle-highlight"/>
+  <!-- Glutes secondary -->
+  <ellipse cx="90" cy="100" rx="22" ry="10" class="muscle-sec"/>
+  <ellipse cx="160" cy="100" rx="22" ry="10" class="muscle-sec"/>
+  <!-- Head -->
+  <circle cx="210" cy="82" r="14" class="skin"/>
+  <!-- Legs curling up -->
+  <g class="anim-curl">
+    <rect x="70" y="146" width="44" height="20" rx="7" class="body-fill" transform="rotate(-25,92,156)"/>
+    <rect x="122" y="146" width="44" height="20" rx="7" class="body-fill" transform="rotate(-25,144,156)"/>
+    <!-- Lower legs curled -->
+    <rect x="56" y="128" width="40" height="18" rx="7" class="body-fill" transform="rotate(-65,76,137)"/>
+    <rect x="108" y="128" width="40" height="18" rx="7" class="body-fill" transform="rotate(-65,128,137)"/>
+  </g>
+  <!-- Feet/roller contact -->
+  <rect x="50" y="88" width="26" height="8" rx="3" class="shoes" transform="rotate(-80,63,92)"/>
+  <rect x="100" y="85" width="26" height="8" rx="3" class="shoes" transform="rotate(-80,113,89)"/>
+  <!-- Arrow curl motion -->
+  <path d="M72 148 Q55 130 65 110" class="guide-line"/>
+  <text x="50" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">ISQUIOTIBIALES</text>
+  <text x="180" y="195" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">GLÚTEOS</text>
+</svg>`,
+
+press_militar: `<svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="210" x2="240" y2="210" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Bar overhead -->
+  <g class="anim-press">
+    <rect x="45" y="40" width="170" height="8" rx="4" class="bar"/>
+    <rect x="40" y="30" width="13" height="26" rx="3" class="weight"/>
+    <rect x="207" y="30" width="13" height="26" rx="3" class="weight"/>
+    <!-- Arms overhead -->
+    <line x1="96" y1="90" x2="72" y2="46" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <line x1="164" y1="90" x2="188" y2="46" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <!-- Deltoids highlight (front+lateral) -->
+    <ellipse cx="88" cy="96" rx="16" ry="14" class="muscle-highlight"/>
+    <ellipse cx="172" cy="96" rx="16" ry="14" class="muscle-highlight"/>
+    <!-- Triceps secondary -->
+    <ellipse cx="80" cy="68" rx="8" ry="18" class="muscle-sec" transform="rotate(-20,80,68)"/>
+    <ellipse cx="180" cy="68" rx="8" ry="18" class="muscle-sec" transform="rotate(20,180,68)"/>
+  </g>
+  <!-- Torso -->
+  <rect x="96" y="90" width="68" height="74" rx="12" class="body-fill"/>
+  <!-- Upper trap secondary -->
+  <ellipse cx="130" cy="92" rx="30" ry="10" class="muscle-sec"/>
+  <!-- Head -->
+  <circle cx="130" cy="74" r="15" class="skin"/>
+  <!-- Legs -->
+  <rect x="100" y="162" width="26" height="46" rx="8" class="body-fill"/>
+  <rect x="136" y="162" width="26" height="46" rx="8" class="body-fill"/>
+  <rect x="96" y="202" width="32" height="9" rx="3" class="shoes"/>
+  <rect x="132" y="202" width="32" height="9" rx="3" class="shoes"/>
+  <path d="M130 28 L130 14 M124 22 L130 14 L136 22" class="guide-line"/>
+  <text x="58" y="218" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DELTOIDES</text>
+  <text x="173" y="218" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">TRÍCEPS</text>
+</svg>`,
+
+elevaciones_laterales: `<svg viewBox="0 0 280 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="210" x2="260" y2="210" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Torso standing -->
+  <rect x="104" y="80" width="60" height="80" rx="12" class="body-fill"/>
+  <!-- Lateral delts highlight -->
+  <ellipse cx="96" cy="96" rx="16" ry="14" class="muscle-highlight"/>
+  <ellipse cx="172" cy="96" rx="16" ry="14" class="muscle-highlight"/>
+  <!-- Head -->
+  <circle cx="134" cy="64" r="15" class="skin"/>
+  <!-- Arms raising laterally -->
+  <g class="anim-lateral" style="transform-origin:134px 96px;">
+    <line x1="106" y1="96" x2="50" y2="78" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="162" y1="96" x2="218" y2="78" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Dumbbells -->
+    <rect x="26" y="72" width="28" height="8" rx="3" class="bar"/>
+    <rect x="22" y="67" width="10" height="18" rx="2" class="weight"/>
+    <rect x="48" y="67" width="10" height="18" rx="2" class="weight"/>
+    <rect x="214" y="72" width="28" height="8" rx="3" class="bar"/>
+    <rect x="210" y="67" width="10" height="18" rx="2" class="weight"/>
+    <rect x="236" y="67" width="10" height="18" rx="2" class="weight"/>
+  </g>
+  <!-- Arc movement guide -->
+  <path d="M56 80 Q78 50 106 93" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="5,4" fill="none" opacity="0.6"/>
+  <path d="M224 80 Q202 50 162 93" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="5,4" fill="none" opacity="0.6"/>
+  <!-- Legs -->
+  <rect x="105" y="158" width="26" height="50" rx="8" class="body-fill"/>
+  <rect x="138" y="158" width="26" height="50" rx="8" class="body-fill"/>
+  <rect x="100" y="202" width="34" height="9" rx="3" class="shoes"/>
+  <rect x="136" y="202" width="34" height="9" rx="3" class="shoes"/>
+  <text x="70" y="218" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DELTOIDES LATERAL</text>
+  <text x="200" y="65" font-family="DM Sans,sans-serif" font-size="10" fill="#9CA3AF">90°</text>
+</svg>`,
+
+face_pull: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Machine/wall anchor high -->
+  <rect x="230" y="20" width="30" height="60" rx="5" class="bench"/>
+  <circle cx="238" cy="52" r="8" class="bar"/>
+  <!-- Cable -->
+  <path d="M238 52 Q180 52 138 86" class="cable"/>
+  <path d="M238 52 Q185 58 142 92" class="cable"/>
+  <!-- Rope handle -->
+  <rect x="133" y="78" width="16" height="20" rx="4" class="bar" transform="rotate(-20,141,88)"/>
+  <!-- Body standing -->
+  <rect x="88" y="76" width="56" height="74" rx="12" class="body-fill"/>
+  <!-- Rear delts highlight -->
+  <ellipse cx="84" cy="92" rx="14" ry="12" class="muscle-highlight"/>
+  <ellipse cx="148" cy="92" rx="14" ry="12" class="muscle-highlight"/>
+  <!-- Rhomboids secondary -->
+  <ellipse cx="116" cy="88" rx="22" ry="10" class="muscle-sec"/>
+  <!-- Head -->
+  <circle cx="116" cy="60" r="15" class="skin"/>
+  <!-- Arms pulling to face level -->
+  <g class="anim-pull">
+    <line x1="92" y1="90" x2="70" y2="78" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="140" y1="90" x2="142" y2="78" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <!-- Elbow high indicator -->
+  <circle cx="70" cy="76" r="6" fill="none" stroke="#FF6B35" stroke-width="1.5"/>
+  <text x="30" y="72" font-family="DM Sans,sans-serif" font-size="9" fill="#FF6B35">codo alto</text>
+  <!-- Legs -->
+  <rect x="92" y="148" width="24" height="44" rx="7" class="body-fill"/>
+  <rect x="120" y="148" width="24" height="44" rx="7" class="body-fill"/>
+  <rect x="88" y="184" width="30" height="8" rx="3" class="shoes"/>
+  <rect x="116" y="184" width="30" height="8" rx="3" class="shoes"/>
+  <text x="35" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">DELTOIDES POST.</text>
+  <text x="35" y="207" font-family="DM Sans,sans-serif" font-size="10" fill="#0076CE">ROMBOIDES</text>
+</svg>`,
+
+curl_barra: `<svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="205" x2="220" y2="205" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Standing body -->
+  <rect x="90" y="80" width="60" height="78" rx="12" class="body-fill"/>
+  <!-- Head -->
+  <circle cx="120" cy="64" r="15" class="skin"/>
+  <!-- Arms curling -->
+  <g class="anim-curl" style="transform-origin:120px 145px;">
+    <!-- Biceps highlight (contracted) -->
+    <ellipse cx="84" cy="118" rx="12" ry="20" class="muscle-highlight" transform="rotate(-15,84,118)"/>
+    <ellipse cx="156" cy="118" rx="12" ry="20" class="muscle-highlight" transform="rotate(15,156,118)"/>
+    <!-- Upper arms -->
+    <line x1="92" y1="92" x2="84" y2="130" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <line x1="148" y1="92" x2="156" y2="130" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <!-- Forearms (curled) -->
+    <line x1="84" y1="130" x2="80" y2="158" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="156" y1="130" x2="160" y2="158" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Bar -->
+    <rect x="70" y="154" width="100" height="7" rx="3" class="bar"/>
+    <rect x="62" y="144" width="13" height="22" rx="3" class="weight"/>
+    <rect x="165" y="144" width="13" height="22" rx="3" class="weight"/>
+  </g>
+  <!-- Elbow fixed indicator -->
+  <path d="M82 130 L68 130" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="18" y="133" font-family="DM Sans,sans-serif" font-size="9" fill="#FF6B35">codo fijo</text>
+  <!-- Legs -->
+  <rect x="94" y="156" width="24" height="48" rx="8" class="body-fill"/>
+  <rect x="124" y="156" width="24" height="48" rx="8" class="body-fill"/>
+  <rect x="90" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <rect x="122" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <text x="58" y="218" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">BÍCEPS BRAQUIAL</text>
+</svg>`,
+
+extension_triceps: `<svg viewBox="0 0 260 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Cable machine top -->
+  <rect x="15" y="10" width="230" height="12" rx="5" class="bench"/>
+  <path d="M130 22 L130 52" class="cable"/>
+  <!-- Rope/bar handle -->
+  <path d="M110 52 L130 52 L150 52" stroke="#6B7280" stroke-width="6" stroke-linecap="round"/>
+  <path d="M110 52 L100 62" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 52 L160 62" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/>
+  <!-- Standing body -->
+  <rect x="96" y="80" width="60" height="76" rx="12" class="body-fill"/>
+  <!-- Head -->
+  <circle cx="126" cy="64" r="14" class="skin"/>
+  <!-- Arms extending down -->
+  <g class="anim-press">
+    <!-- Upper arms pinned to body -->
+    <line x1="98" y1="86" x2="92" y2="108" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="154" y1="86" x2="160" y2="108" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Forearms extending down -->
+    <line x1="92" y1="108" x2="90" y2="148" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="160" y1="108" x2="162" y2="148" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Triceps highlight -->
+    <ellipse cx="92" cy="95" rx="9" ry="20" class="muscle-highlight" transform="rotate(-5,92,95)"/>
+    <ellipse cx="160" cy="95" rx="9" ry="20" class="muscle-highlight" transform="rotate(5,160,95)"/>
+    <!-- Hands at bottom -->
+    <circle cx="90" cy="150" r="7" class="skin"/>
+    <circle cx="162" cy="150" r="7" class="skin"/>
+  </g>
+  <!-- Elbow fixed indicator -->
+  <path d="M90 108 L74 108" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="22" y="111" font-family="DM Sans,sans-serif" font-size="9" fill="#FF6B35">codo fijo</text>
+  <!-- Legs -->
+  <rect x="98" y="154" width="24" height="50" rx="8" class="body-fill"/>
+  <rect x="130" y="154" width="24" height="50" rx="8" class="body-fill"/>
+  <rect x="94" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <rect x="128" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <text x="60" y="208" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">TRÍCEPS BRAQUIAL</text>
+</svg>`,
+
+curl_martillo: `<svg viewBox="0 0 260 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="205" x2="240" y2="205" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Standing body -->
+  <rect x="96" y="78" width="60" height="78" rx="12" class="body-fill"/>
+  <!-- Head -->
+  <circle cx="126" cy="62" r="15" class="skin"/>
+  <!-- Arms: neutral grip (hammer) -->
+  <g class="anim-curl" style="transform-origin:126px 148px;">
+    <!-- Brachioradialis highlight -->
+    <ellipse cx="86" cy="120" rx="10" ry="22" class="muscle-highlight" transform="rotate(-10,86,120)"/>
+    <ellipse cx="166" cy="120" rx="10" ry="22" class="muscle-highlight" transform="rotate(10,166,120)"/>
+    <!-- Biceps secondary -->
+    <ellipse cx="88" cy="108" rx="8" ry="16" class="muscle-sec" transform="rotate(-10,88,108)"/>
+    <ellipse cx="164" cy="108" rx="8" ry="16" class="muscle-sec" transform="rotate(10,164,108)"/>
+    <!-- Upper arms -->
+    <line x1="98" y1="90" x2="88" y2="128" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <line x1="154" y1="90" x2="164" y2="128" stroke="#FDDBB4" stroke-width="12" stroke-linecap="round"/>
+    <!-- Forearms - neutral grip position -->
+    <line x1="88" y1="128" x2="86" y2="160" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <line x1="164" y1="128" x2="166" y2="160" stroke="#FDDBB4" stroke-width="11" stroke-linecap="round"/>
+    <!-- Dumbbells vertical (hammer grip) -->
+    <rect x="80" y="154" width="12" height="24" rx="3" class="bar"/>
+    <rect x="77" y="150" width="18" height="8" rx="2" class="weight"/>
+    <rect x="77" y="170" width="18" height="8" rx="2" class="weight"/>
+    <rect x="160" y="154" width="12" height="24" rx="3" class="bar"/>
+    <rect x="157" y="150" width="18" height="8" rx="2" class="weight"/>
+    <rect x="157" y="170" width="18" height="8" rx="2" class="weight"/>
+  </g>
+  <!-- Neutral grip label -->
+  <text x="30" y="160" font-family="DM Sans,sans-serif" font-size="9" fill="#9CA3AF">agarre neutro</text>
+  <!-- Legs -->
+  <rect x="98" y="154" width="24" height="50" rx="8" class="body-fill"/>
+  <rect x="130" y="154" width="24" height="50" rx="8" class="body-fill"/>
+  <rect x="94" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <rect x="128" y="196" width="30" height="9" rx="3" class="shoes"/>
+  <text x="54" y="210" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">BRAQUIORRADIAL</text>
+</svg>`,
+
+plancha: `<svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor -->
+  <line x1="20" y1="140" x2="280" y2="140" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- Body in plank (horizontal) -->
+  <g class="anim-plank">
+    <!-- Torso straight line -->
+    <rect x="60" y="80" width="150" height="30" rx="10" class="body-fill"/>
+    <!-- Core highlight -->
+    <rect x="80" y="82" width="110" height="24" rx="8" class="muscle-highlight"/>
+    <!-- Obliques secondary -->
+    <path d="M62 86 L80 84 L80 106 L56 104 Z" class="muscle-sec"/>
+    <path d="M208 86 L190 84 L190 106 L214 104 Z" class="muscle-sec"/>
+    <!-- Head -->
+    <circle cx="218" cy="87" r="14" class="skin"/>
+    <!-- Forearms on floor -->
+    <rect x="56" y="106" width="40" height="10" rx="4" class="skin"/>
+    <rect x="108" y="106" width="40" height="10" rx="4" class="skin"/>
+    <!-- Elbows -->
+    <circle cx="60" cy="110" r="5" class="skin"/>
+    <circle cx="112" cy="110" r="5" class="skin"/>
+    <!-- Legs horizontal -->
+    <rect x="36" y="78" width="30" height="26" rx="7" class="body-fill"/>
+    <!-- Feet on floor -->
+    <rect x="28" y="100" width="14" height="10" rx="3" class="shoes"/>
+    <rect x="44" y="100" width="14" height="10" rx="3" class="shoes"/>
+  </g>
+  <!-- Straight body line indicator -->
+  <line x1="40" y1="68" x2="220" y2="68" stroke="#FF6B35" stroke-width="1" stroke-dasharray="6,4" opacity="0.7"/>
+  <text x="200" y="65" font-family="DM Sans,sans-serif" font-size="9" fill="#FF6B35">línea recta</text>
+  <!-- Duration badge -->
+  <rect x="110" y="52" width="80" height="22" rx="11" fill="#FFF0E8" stroke="#FFD4C2" stroke-width="1"/>
+  <text x="150" y="67" font-family="DM Sans,sans-serif" font-size="10" font-weight="800" fill="#FF6B35" text-anchor="middle">30–60 seg</text>
+  <text x="88" y="155" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35" text-anchor="middle">CORE / TRANSVERSO</text>
+  <text x="220" y="155" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE" text-anchor="middle">OBLICUOS</text>
+</svg>`,
+
+crunch: `<svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg">
+  <!-- Floor/mat -->
+  <rect x="20" y="170" width="240" height="10" rx="4" fill="#E8F4FF" stroke="#BFDBFE" stroke-width="1"/>
+  <!-- Body curled up -->
+  <g class="anim-curl" style="transform-origin:140px 160px;">
+    <!-- Upper abs / torso lifting -->
+    <rect x="95" y="112" width="90" height="38" rx="10" class="body-fill" transform="rotate(-25,140,131)"/>
+    <!-- Rectus abdominis highlight -->
+    <rect x="105" y="116" width="70" height="30" rx="8" class="muscle-highlight" transform="rotate(-25,140,131)"/>
+    <!-- Head rising -->
+    <circle cx="192" cy="104" r="14" class="skin"/>
+    <!-- Hands behind head -->
+    <circle cx="185" cy="92" r="7" class="skin"/>
+    <circle cx="204" cy="92" r="7" class="skin"/>
+  </g>
+  <!-- Lower body on floor -->
+  <!-- Thighs bent at 90° -->
+  <rect x="90" y="138" width="36" height="28" rx="8" class="body-fill" transform="rotate(-50,108,152)"/>
+  <rect x="130" y="138" width="36" height="28" rx="8" class="body-fill" transform="rotate(-50,148,152)"/>
+  <!-- Calves -->
+  <rect x="68" y="156" width="30" height="14" rx="6" class="body-fill" transform="rotate(30,83,163)"/>
+  <rect x="106" y="156" width="30" height="14" rx="6" class="body-fill" transform="rotate(30,121,163)"/>
+  <!-- Feet flat -->
+  <rect x="52" y="166" width="32" height="8" rx="3" class="shoes"/>
+  <rect x="90" y="166" width="32" height="8" rx="3" class="shoes"/>
+  <!-- Movement arc -->
+  <path d="M165 125 Q178 100 194 108" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="5,3" fill="none" opacity="0.7"/>
+  <text x="60" y="200" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">RECTO ABDOMINAL</text>
+  <text x="60" y="210" font-family="DM Sans,sans-serif" font-size="10" fill="#9CA3AF">sin jalar el cuello</text>
+</svg>`,
+
+russian_twist: `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Mat -->
+  <rect x="20" y="168" width="240" height="10" rx="4" fill="#E8F4FF" stroke="#BFDBFE" stroke-width="1"/>
+  <!-- Body in V-sit position -->
+  <!-- Torso inclined back -->
+  <rect x="108" y="96" width="56" height="50" rx="10" class="body-fill" transform="rotate(-25,136,121)"/>
+  <!-- Obliques highlight (both sides twisting) -->
+  <path d="M110 100 Q90 112 96 134 Q116 140 122 122 L116 98 Z" class="muscle-highlight" transform="rotate(-25,108,120)"/>
+  <path d="M162 100 Q182 112 176 134 Q156 140 150 122 L156 98 Z" class="muscle-highlight" transform="rotate(-25,162,120)"/>
+  <!-- Head -->
+  <circle cx="158" cy="82" r="14" class="skin"/>
+  <!-- Arms twisted to one side holding weight -->
+  <g class="anim-lateral" style="transform-origin:136px 115px;">
+    <line x1="112" y1="112" x2="70" y2="100" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <line x1="158" y1="108" x2="72" y2="96" stroke="#FDDBB4" stroke-width="10" stroke-linecap="round"/>
+    <!-- Weight plate -->
+    <circle cx="66" cy="98" r="14" fill="#374151" stroke="#1F2937" stroke-width="1.5"/>
+    <circle cx="66" cy="98" r="7" fill="#4B5563"/>
+    <text x="66" y="102" font-family="DM Sans,sans-serif" font-size="9" fill="white" text-anchor="middle">kg</text>
+  </g>
+  <!-- Legs raised / bent -->
+  <rect x="84" y="144" width="36" height="22" rx="8" class="body-fill" transform="rotate(-35,102,155)"/>
+  <rect x="128" y="144" width="36" height="22" rx="8" class="body-fill" transform="rotate(-35,146,155)"/>
+  <rect x="68" y="160" width="28" height="10" rx="4" class="body-fill" transform="rotate(20,82,165)"/>
+  <rect x="110" y="160" width="28" height="10" rx="4" class="body-fill" transform="rotate(20,124,165)"/>
+  <!-- Rotation arc -->
+  <path d="M70 80 Q90 60 135 76" stroke="#FF6B35" stroke-width="1.5" stroke-dasharray="5,3" fill="none" opacity="0.7"/>
+  <path d="M135 76 Q180 60 200 80" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="5,3" fill="none" opacity="0.5"/>
+  <text x="60" y="195" font-family="DM Sans,sans-serif" font-size="11" font-weight="800" fill="#FF6B35">OBLICUOS</text>
+  <text x="180" y="195" font-family="DM Sans,sans-serif" font-size="11" fill="#0076CE">CORE</text>
+</svg>`
+};
+
+// ═══════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════
+let appData = JSON.parse(localStorage.getItem('gymAiData3') || JSON.stringify({ routine:[], workouts:[], activeSession:null }));
+const saveData = () => localStorage.setItem('gymAiData3', JSON.stringify(appData));
+
+// ═══════════════════════════════════
+// EXERCISE DATABASE
+// ═══════════════════════════════════
+const exerciseDB = {
+  pecho:[
+    { id:'press_banca', name:'Press de Banca', emoji:'🏋️', muscles:'Pectoral mayor, Deltoides anterior, Tríceps', muscle_group:'pecho', type:'compound', sets:'3-4', reps:'8-12', tips:'Escápulas retraídas y deprimidas. Baja la barra hasta rozar el pecho controladamente. No rebotas.' },
+    { id:'press_inclinado', name:'Press Inclinado', emoji:'📐', muscles:'Pectoral superior, Deltoides anterior', muscle_group:'pecho', type:'compound', sets:'3-4', reps:'8-12', tips:'Ángulo 30–45°. Lleva la barra al pecho alto. No arquees la lumbar en exceso.' },
+    { id:'aperturas', name:'Aperturas con Mancuernas', emoji:'🦅', muscles:'Pectoral mayor (externo), Deltoides ant.', muscle_group:'pecho', type:'isolation', sets:'3', reps:'12-15', tips:'Leve flexión de codo durante todo el movimiento. Imagina abrazar un árbol grande.' },
+    { id:'fondos', name:'Fondos en Paralelas', emoji:'💪', muscles:'Pectoral inferior, Tríceps, Deltoides ant.', muscle_group:'pecho', type:'compound', sets:'3', reps:'8-15', tips:'Inclínate hacia adelante para enfatizar pecho. Baja hasta que los hombros estén al nivel de los codos.' }
+  ],
+  espalda:[
+    { id:'dominadas', name:'Dominadas', emoji:'🏔️', muscles:'Dorsal ancho, Bíceps, Romboides, Trapecio', muscle_group:'espalda', type:'compound', sets:'3-4', reps:'6-12', tips:'Deprime los hombros antes de subir. Lleva el pecho hacia la barra. Control en el descenso.' },
+    { id:'remo_barra', name:'Remo con Barra', emoji:'⚓', muscles:'Dorsal ancho, Romboides, Trapecio medio', muscle_group:'espalda', type:'compound', sets:'3-4', reps:'8-12', tips:'Espalda recta a 45°. Tira hacia el abdomen. Retrae las escápulas en el punto final.' },
+    { id:'jalones', name:'Jalones al Pecho en Polea', emoji:'🎿', muscles:'Dorsal ancho, Bíceps, Redondo mayor', muscle_group:'espalda', type:'compound', sets:'3', reps:'10-15', tips:'Lleva la barra al pecho superior. Contrae el dorsal al final. Codos apuntan al suelo.' },
+    { id:'remo_mancuerna', name:'Remo Unilateral', emoji:'🤝', muscles:'Dorsal ancho, Romboides', muscle_group:'espalda', type:'isolation', sets:'3', reps:'10-15', tips:'Rodilla y mano en banco. Tira del codo hacia el techo. No rotas el torso.' }
+  ],
+  piernas:[
+    { id:'sentadilla', name:'Sentadilla con Barra', emoji:'🏋️', muscles:'Cuádriceps, Glúteos, Isquiotibiales, Adductores', muscle_group:'piernas', type:'compound', sets:'4', reps:'6-10', tips:'Rodillas en la dirección de las puntas del pie. Profundidad mínima al paralelo. Core activado.' },
+    { id:'peso_muerto', name:'Peso Muerto', emoji:'⚡', muscles:'Isquiotibiales, Glúteos, Erector espinal', muscle_group:'piernas', type:'compound', sets:'3-4', reps:'5-8', tips:'Espalda siempre neutra. La barra rozando las piernas. Empuja el suelo con los pies al subir.' },
+    { id:'prensa', name:'Prensa de Piernas', emoji:'🔩', muscles:'Cuádriceps, Glúteos, Isquiotibiales', muscle_group:'piernas', type:'compound', sets:'3-4', reps:'10-15', tips:'Pies a anchura de hombros. No bloquees las rodillas arriba. Baja hasta 90° de flexión.' },
+    { id:'curl_femoral', name:'Curl Femoral en Máquina', emoji:'🦵', muscles:'Isquiotibiales, Glúteos', muscle_group:'piernas', type:'isolation', sets:'3', reps:'12-15', tips:'Movimiento lento y controlado. No uses el impulso. Aprieta el glúteo al final.' }
+  ],
+  hombros:[
+    { id:'press_militar', name:'Press Militar', emoji:'🎯', muscles:'Deltoides ant./lat., Tríceps, Trapecio', muscle_group:'hombros', type:'compound', sets:'3-4', reps:'8-12', tips:'Core activado. Barra en frente a la barbilla. No hiperextiendas la espalda baja.' },
+    { id:'elevaciones_laterales', name:'Elevaciones Laterales', emoji:'🦋', muscles:'Deltoides lateral', muscle_group:'hombros', type:'isolation', sets:'3-4', reps:'12-20', tips:'Leve inclinación hacia adelante. Eleva hasta nivel de hombros. Codos ligeramente flexionados.' },
+    { id:'face_pull', name:'Face Pull en Polea', emoji:'🎣', muscles:'Deltoides posterior, Romboides, Manguito rotador', muscle_group:'hombros', type:'isolation', sets:'3', reps:'15-20', tips:'Polea alta con cuerda. Tira hacia la cara. Codos altos y abiertos al final.' }
+  ],
+  brazos:[
+    { id:'curl_barra', name:'Curl de Bíceps con Barra', emoji:'💪', muscles:'Bíceps braquial, Braquial', muscle_group:'brazos', type:'isolation', sets:'3-4', reps:'10-15', tips:'Codos pegados al cuerpo todo el tiempo. No balancees el torso. Supinación completa.' },
+    { id:'extension_triceps', name:'Extensión Tríceps en Polea', emoji:'🔗', muscles:'Tríceps braquial (3 cabezas)', muscle_group:'brazos', type:'isolation', sets:'3-4', reps:'12-15', tips:'Codos fijos al cuerpo. Extensión completa al fondo. No uses el peso corporal.' },
+    { id:'curl_martillo', name:'Curl Martillo', emoji:'🔨', muscles:'Bíceps, Braquial, Braquiorradial', muscle_group:'brazos', type:'isolation', sets:'3', reps:'12-15', tips:'Agarre neutro (pulgar arriba). Mueve solo el antebrazo. Útil para antebrazo y braquial.' }
+  ],
+  core:[
+    { id:'plancha', name:'Plancha Frontal', emoji:'🏄', muscles:'Transverso, Recto abdominal, Oblicuos', muscle_group:'core', type:'isolation', sets:'3', reps:'30-60s', tips:'Cuerpo en línea recta cabeza-talones. No dejes caer la cadera. Respira con normalidad.' },
+    { id:'crunch', name:'Crunch Abdominal', emoji:'🌀', muscles:'Recto abdominal (porción superior)', muscle_group:'core', type:'isolation', sets:'3-4', reps:'15-25', tips:'No jales el cuello con las manos. Contrae el abdomen al subir. Espalda baja en el suelo.' },
+    { id:'russian_twist', name:'Russian Twist', emoji:'🌪️', muscles:'Oblicuos, Transverso abdominal', muscle_group:'core', type:'isolation', sets:'3', reps:'20-30 total', tips:'Levanta los pies para mayor dificultad. El giro sale del torso, no de los brazos. Añade peso.' }
+  ]
+};
+
+const allExercises = Object.values(exerciseDB).flat();
+
+function getIllustration(exId) {
+  return illustrations[exId] || null;
+}
+
+// ═══════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelector(`[data-view="${v}"]`).classList.add('active');
+  if(v==='home') renderHome();
+  if(v==='routine') renderRoutine();
+  if(v==='log') renderLogView();
+  if(v==='progress') renderProgress();
+}
+function showToast(msg,dur=2500){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),dur); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function showLoading(txt='Procesando…'){ document.getElementById('loadingText').textContent=txt; document.getElementById('loadingOverlay').classList.add('open'); }
+function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('open'); }
+function selectChip(el,group){ document.querySelectorAll('#'+group+' .chip').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); }
+
+// ═══════════════════════════════════
+// HOME
+// ═══════════════════════════════════
+function renderHome(){
+  renderWeekStrip(); renderTodayCard();
+  const streak=calcStreak();
+  const vol=appData.workouts.reduce((s,w)=>s+(w.volume||0),0);
+  const sets=appData.workouts.reduce((s,w)=>s+(w.totalSets||0),0);
+  document.getElementById('homeWorkoutCount').textContent=appData.workouts.length;
+  document.getElementById('homeStreak').textContent=streak;
+  document.getElementById('homeVolume').textContent=vol>1000?(vol/1000).toFixed(1)+'k':vol;
+  document.getElementById('homeSets').textContent=sets;
+  document.getElementById('streakBadge').textContent=`🔥 ${streak} días`;
+}
+function renderWeekStrip(){
+  const strip=document.getElementById('weekStrip');
+  const days=['D','L','M','X','J','V','S'];
+  const today=new Date(); strip.innerHTML='';
+  for(let i=-3;i<=3;i++){
+    const d=new Date(today); d.setDate(today.getDate()+i);
+    const ds=d.toISOString().split('T')[0];
+    const has=appData.workouts.some(w=>w.date===ds);
+    const isToday=i===0;
+    const el=document.createElement('div');
+    el.className=`week-day${isToday?' active':''}${has&&!isToday?' has-workout':''}`;
+    el.innerHTML=`<span class="wd-label">${days[d.getDay()]}</span><span class="wd-num">${d.getDate()}</span><div class="wd-dot"></div>`;
+    strip.appendChild(el);
+  }
+}
+function renderTodayCard(){
+  const dayMap=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const today=new Date();
+  const todayName=dayMap[today.getDay()];
+  const container=document.getElementById('todayCard');
+  const todayWorkout=appData.workouts.find(w=>w.date===today.toISOString().split('T')[0]);
+  const match=appData.routine.filter(r=>r.day&&r.day.toLowerCase().includes(todayName.toLowerCase()));
+  if(todayWorkout){
+    container.innerHTML=`<div class="card card-success"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">✅</span><div><div style="font-size:14px;font-weight:800">¡Completado hoy!</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${todayWorkout.exercises?.length||0} ejercicios · ${todayWorkout.totalSets||0} series · ${todayWorkout.volume||0} kg</div></div></div></div>`;
+  } else if(match.length>0){
+    const d=match[0];
+    container.innerHTML=`<div class="card card-primary" style="cursor:pointer" onclick="switchView('log')"><div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px">HOY · ${todayName.toUpperCase()}</div><div style="font-size:15px;font-weight:800">${d.name}</div><div style="font-size:12px;color:var(--t2);margin-top:3px">${d.exercises?.length||0} ejercicios</div><button class="btn btn-primary btn-full" style="margin-top:11px">💪 Empezar →</button></div>`;
+  } else {
+    container.innerHTML=`<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:34px;margin-bottom:8px">🗓️</div><div style="font-weight:700;font-size:14px">Descanso hoy</div><div style="color:var(--t2);font-size:12px;margin-top:4px;margin-bottom:12px">O crea/ajusta tu rutina</div><button class="btn btn-outline btn-sm" onclick="switchView('ai')">Crear rutina →</button></div>`;
+  }
+}
+function calcStreak(){
+  if(!appData.workouts.length) return 0;
+  const dates=[...new Set(appData.workouts.map(w=>w.date))].sort().reverse();
+  let streak=0,current=new Date().toISOString().split('T')[0];
+  for(const d of dates){ if(d===current){streak++; const dt=new Date(current); dt.setDate(dt.getDate()-1); current=dt.toISOString().split('T')[0];} else break; }
+  return streak;
+}
+
+// ═══════════════════════════════════
+// ROUTINE
+// ═══════════════════════════════════
+function renderRoutine(){
+  const container=document.getElementById('routineContainer');
+  const empty=document.getElementById('routineEmpty');
+  if(!appData.routine.length){ container.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  container.innerHTML=appData.routine.map((day,di)=>`
+    <div class="day-card" id="dayCard${di}">
+      <div class="day-header" onclick="toggleDay(${di})">
+        <div>
+          <div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px">${day.muscle||'ENTRENAMIENTO'}</div>
+          <h3>${day.name}</h3>
+          <div style="font-size:11.5px;color:var(--t2);margin-top:2px">${day.exercises?.length||0} ejercicios</div>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center">
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();startSessionFromDay(${di})">▶ Iniciar</button>
+          <span onclick="event.stopPropagation();deleteDay(${di})" style="font-size:17px;cursor:pointer;color:var(--t3);padding:4px">🗑</span>
+          <span style="color:var(--t3);font-size:17px">▾</span>
+        </div>
+      </div>
+      <div class="day-body">
+        ${(day.exercises||[]).map(ex=>`
+          <div class="ex-row" onclick="openExerciseModal('${ex.id||ex.name}')">
+            <div class="ex-icon">${ex.emoji||'💪'}</div>
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-meta">${ex.sets} series × ${ex.reps} reps · ${(ex.muscles||'').split(',')[0]}</div>
+            </div>
+            <span style="color:var(--dxc-orange);font-size:13px;font-weight:700">ver →</span>
+          </div>`).join('')}
+        ${!(day.exercises||[]).length?'<div style="text-align:center;color:var(--t3);padding:10px;font-size:13px">Sin ejercicios</div>':''}
+      </div>
+    </div>`).join('');
+}
+function toggleDay(i){ document.getElementById('dayCard'+i).classList.toggle('day-collapsed'); }
+function deleteDay(i){ if(confirm('¿Eliminar este día?')){ appData.routine.splice(i,1); saveData(); renderRoutine(); showToast('Día eliminado'); } }
+function saveRoutineDay(){
+  const name=document.getElementById('routineDayName').value.trim();
+  const muscle=document.getElementById('routineDayMuscle').value;
+  if(!name){ showToast('⚠️ Escribe un nombre'); return; }
+  appData.routine.push({name,muscle,exercises:[]}); saveData(); closeModal('routineEditorModal'); renderRoutine(); showToast('✅ Día añadido');
+}
+
+// ═══════════════════════════════════
+// EXERCISE MODAL (with illustration)
+// ═══════════════════════════════════
+function openExerciseModal(idOrName){
+  let ex=allExercises.find(e=>e.id===idOrName||e.name===idOrName);
+  if(!ex) return;
+  const illus = getIllustration(ex.id);
+  const illustrationHtml = illus
+    ? `<div class="ex-illustration" style="background:#F8FAFC;border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:14px;">${illus}<p style="text-align:center;font-size:10px;color:var(--t3);margin-top:4px;font-weight:600;">🟠 Músculo principal &nbsp;·&nbsp; 🔵 Secundario</p></div>`
+    : '';
+  document.getElementById('exerciseModalContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:13px">
+      <div style="font-size:32px">${ex.emoji}</div>
+      <div>
+        <div style="font-size:17px;font-weight:800;margin-bottom:4px">${ex.name}</div>
+        <span class="badge ${ex.type==='compound'?'badge-orange':'badge-blue'}">${ex.type==='compound'?'Compuesto':'Aislamiento'}</span>
+      </div>
+    </div>
+    ${illustrationHtml}
+    <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Músculos</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${ex.muscles.split(',').map((m,i)=>`<span class="badge ${i===0?'badge-orange':'badge-blue'}">${m.trim()}</span>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+      <div class="card" style="padding:11px;text-align:center;margin-bottom:0"><div style="font-size:19px;font-weight:800;color:var(--dxc-orange)">${ex.sets}</div><div style="font-size:10.5px;color:var(--t2);font-weight:700;text-transform:uppercase">Series</div></div>
+      <div class="card" style="padding:11px;text-align:center;margin-bottom:0"><div style="font-size:19px;font-weight:800;color:var(--dxc-blue)">${ex.reps}</div><div style="font-size:10.5px;color:var(--t2);font-weight:700;text-transform:uppercase">Reps</div></div>
+    </div>
+    <div style="background:#FFF8F5;border:1px solid #FFD4C2;border-radius:12px;padding:12px">
+      <div style="font-size:11px;font-weight:800;color:var(--dxc-orange);margin-bottom:4px">💡 TÉCNICA CLAVE</div>
+      <div style="font-size:13px;line-height:1.6;color:var(--t1)">${ex.tips}</div>
+    </div>`;
+  openModal('exerciseModal');
+}
+
+// ═══════════════════════════════════
+// LOG
+// ═══════════════════════════════════
+let currentSession={exercises:[],activeExIdx:-1};
+function startSessionFromDay(di){
+  const day=appData.routine[di];
+  currentSession={dayName:day.name,exercises:(day.exercises||[]).map(ex=>({...ex,sets:[],done:false})),activeExIdx:-1};
+  switchView('log');
+}
+function renderLogView(){
+  const list=document.getElementById('logExerciseList');
+  if(!currentSession.exercises.length){
+    list.innerHTML=`<div style="text-align:center;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)"><div style="font-size:34px;margin-bottom:8px">📋</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Sin ejercicios cargados</div><div style="color:var(--t2);font-size:12px;margin-bottom:12px">Ve a Rutina → Iniciar</div><button class="btn btn-outline btn-sm" onclick="switchView('routine')">Ver rutina</button></div>`;
+    document.getElementById('finishBtn').disabled=true; return;
+  }
+  document.getElementById('finishBtn').disabled=false;
+  list.innerHTML=currentSession.exercises.map((ex,i)=>`
+    <div class="ex-row" onclick="selectExercise(${i})" style="${i===currentSession.activeExIdx?'background:#FFF0E8;border-radius:12px;padding:10px 8px;':''}">
+      <div class="ex-icon">${ex.emoji||'💪'}</div>
+      <div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-meta">${ex.sets?.length||0} series registradas</div></div>
+      <div class="ex-check ${ex.done?'done':''}">${ex.done?'✓':''}</div>
+    </div>`).join('');
+  if(currentSession.activeExIdx>=0){
+    const ex=currentSession.exercises[currentSession.activeExIdx];
+    document.getElementById('activeExerciseName').textContent=ex.name;
+    document.getElementById('activeExerciseMeta').textContent=`Objetivo: ${ex.sets_target||ex.sets} series × ${ex.reps} reps`;
+    document.getElementById('addSetBtn').disabled=false;
+    renderSets();
+  }
+}
+function selectExercise(i){ currentSession.activeExIdx=i; renderLogView(); document.getElementById('setsContainer').scrollIntoView({behavior:'smooth',block:'center'}); }
+function renderSets(){
+  const ex=currentSession.exercises[currentSession.activeExIdx];
+  if(!ex) return;
+  const sets=ex.sets||[];
+  const c=document.getElementById('setsContainer');
+  if(!sets.length){ c.innerHTML='<div style="text-align:center;color:var(--t3);font-size:13px;padding:8px 0">Añade tu primera serie ↓</div>'; return; }
+  c.innerHTML=sets.map((s,i)=>`
+    <div class="set-row">
+      <div class="set-num">${i+1}</div>
+      <input type="number" value="${s.weight||0}" placeholder="kg" min="0" step="2.5" onchange="updateSet(${i},'weight',this.value)" />
+      <input type="number" value="${s.reps||0}" placeholder="reps" min="0" onchange="updateSet(${i},'reps',this.value)" />
+      <button onclick="removeSet(${i})" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3)">×</button>
+    </div>`).join('')+`<div style="font-size:11px;color:var(--t3);padding-top:5px;text-align:center">kg · reps por serie</div>`;
+}
+function addSet(){ if(currentSession.activeExIdx<0) return; const ex=currentSession.exercises[currentSession.activeExIdx]; const last=ex.sets?.[ex.sets.length-1]; ex.sets=ex.sets||[]; ex.sets.push({weight:last?.weight||0,reps:parseInt(ex.reps)||10}); renderSets(); }
+function removeSet(i){ const ex=currentSession.exercises[currentSession.activeExIdx]; ex.sets.splice(i,1); if(!ex.sets.length) ex.done=false; renderSets(); renderLogView(); }
+function updateSet(i,field,val){ const ex=currentSession.exercises[currentSession.activeExIdx]; ex.sets[i][field]=parseFloat(val)||0; ex.done=ex.sets.length>0; renderLogView(); }
+function finishWorkout(){
+  const totalSets=currentSession.exercises.reduce((s,ex)=>s+(ex.sets?.length||0),0);
+  const volume=currentSession.exercises.reduce((s,ex)=>s+(ex.sets?.reduce((sv,set)=>sv+(set.weight*set.reps||0),0)||0),0);
+  appData.workouts.push({id:Date.now(),date:new Date().toISOString().split('T')[0],dayName:currentSession.dayName||'Entrenamiento',exercises:currentSession.exercises.map(ex=>({name:ex.name,emoji:ex.emoji,sets:ex.sets})),totalSets,volume:Math.round(volume)});
+  saveData(); currentSession={exercises:[],activeExIdx:-1};
+  showToast(`✅ ¡Guardado! ${totalSets} series · ${Math.round(volume)} kg`); switchView('progress');
+}
+
+// ═══════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════
+function renderProgress(){
+  document.getElementById('progWorkouts').textContent=appData.workouts.length;
+  document.getElementById('progStreak').textContent=calcStreak();
+  const grid=document.getElementById('heatmapGrid'); grid.innerHTML='';
+  const today=new Date();
+  for(let i=27;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); const ds=d.toISOString().split('T')[0]; const n=appData.workouts.filter(w=>w.date===ds).length; const cell=document.createElement('div'); cell.className=`heat-cell ${n===0?'':n===1?'l1':n===2?'l2':'l3'}`; grid.appendChild(cell); }
+  const hist=document.getElementById('workoutHistory');
+  if(!appData.workouts.length){ hist.innerHTML='<div style="text-align:center;color:var(--t3);padding:22px;font-size:13px">No hay entrenamientos aún</div>'; return; }
+  hist.innerHTML=[...appData.workouts].sort((a,b)=>b.id-a.id).slice(0,12).map(w=>`
+    <div class="card card-info" style="padding:13px 15px;margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="font-size:13.5px;font-weight:800">${w.dayName}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">${w.date}</div></div>
+        <div style="text-align:right"><div style="font-size:13px;font-weight:700;color:var(--dxc-orange)">${w.volume} kg</div><div style="font-size:11px;color:var(--t2)">${w.totalSets} series</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:9px">${(w.exercises||[]).map(ex=>`<span class="badge badge-gray">${ex.emoji||''} ${ex.name}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════
+// AI
+// ═══════════════════════════════════
+async function generateRoutineWithAI(){
+  const goal=document.querySelector('#goalChips .chip.selected')?.dataset.val||'hipertrofia';
+  const days=document.querySelector('#daysChips .chip.selected')?.dataset.val||'4';
+  const level=document.querySelector('#levelChips .chip.selected')?.dataset.val||'intermedio';
+  const equip=document.getElementById('equipSelect').value;
+  const dur=document.getElementById('durationInput').value;
+  const notes=document.getElementById('notesInput').value;
+  showLoading('Generando tu rutina personalizada…');
+  const prompt=`Eres un entrenador personal experto. Crea una rutina de gimnasio COMPLETA.
+PARÁMETROS: Objetivo: ${goal}, Días/semana: ${days}, Nivel: ${level}, Equipo: ${equip}, Duración: ${dur}min, Notas: ${notes||'ninguna'}
+Responde ÚNICAMENTE en JSON válido (sin texto adicional, sin markdown):
+{"routine":[{"name":"Lunes - Nombre","day":"Lunes","muscle":"Grupo muscular","exercises":[{"id":"id_del_ejercicio_de_esta_lista","name":"Nombre ejercicio","emoji":"emoji","muscles":"músculo1, músculo2","muscle_group":"pecho|espalda|piernas|hombros|brazos|core","type":"compound|isolation","sets":"3-4","reps":"8-12","tips":"consejo breve"}]}]}
+IDs disponibles (usa EXACTAMENTE estos cuando corresponda): press_banca, press_inclinado, aperturas, fondos, dominadas, remo_barra, jalones, remo_mancuerna, sentadilla, peso_muerto, prensa, curl_femoral, press_militar, elevaciones_laterales, face_pull, curl_barra, extension_triceps, curl_martillo, plancha, crunch, russian_twist
+Incluye exactamente ${days} días con 4-6 ejercicios cada uno.`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:prompt}]})});
+    const data=await resp.json();
+    const text=data.content?.map(b=>b.text||'').join('');
+    let js=text.replace(/```json|```/g,'').trim();
+    const s=js.indexOf('{'),e=js.lastIndexOf('}');
+    if(s>=0&&e>=0) js=js.slice(s,e+1);
+    const parsed=JSON.parse(js);
+    if(parsed.routine&&Array.isArray(parsed.routine)){
+      appData.routine=parsed.routine; saveData(); hideLoading();
+      showToast(`✅ Rutina de ${parsed.routine.length} días creada!`,3000);
+      addChatBubble('ai',`🎉 ¡Tu rutina de ${days} días para ${goal} está lista! Ve a 💪 Rutina y pulsa en cualquier ejercicio para ver el diagrama explicativo. ¿Tienes dudas?`);
+      switchView('routine');
+    } else throw new Error('bad json');
+  } catch(e){
+    hideLoading(); generateOfflineRoutine(goal,parseInt(days),level);
+  }
+}
+
+function generateOfflineRoutine(goal,days,level){
+  const templates={
+    4:[
+      {name:'Lunes - Pecho y Tríceps',day:'Lunes',muscle:'Pecho / Tríceps',exIds:['press_banca','press_inclinado','aperturas','fondos','extension_triceps']},
+      {name:'Martes - Espalda y Bíceps',day:'Martes',muscle:'Espalda / Bíceps',exIds:['dominadas','remo_barra','jalones','remo_mancuerna','curl_barra','curl_martillo']},
+      {name:'Jueves - Piernas',day:'Jueves',muscle:'Piernas',exIds:['sentadilla','peso_muerto','prensa','curl_femoral']},
+      {name:'Viernes - Hombros y Core',day:'Viernes',muscle:'Hombros / Core',exIds:['press_militar','elevaciones_laterales','face_pull','plancha','crunch','russian_twist']}
+    ],
+    3:[
+      {name:'Lunes - Empuje',day:'Lunes',muscle:'Pecho / Hombros / Tríceps',exIds:['press_banca','press_inclinado','press_militar','elevaciones_laterales','extension_triceps']},
+      {name:'Miércoles - Tirón',day:'Miércoles',muscle:'Espalda / Bíceps',exIds:['dominadas','remo_barra','jalones','curl_barra','curl_martillo']},
+      {name:'Viernes - Piernas + Core',day:'Viernes',muscle:'Piernas / Core',exIds:['sentadilla','peso_muerto','prensa','plancha','russian_twist']}
+    ],
+    5:[
+      {name:'Lunes - Pecho',day:'Lunes',muscle:'Pecho',exIds:['press_banca','press_inclinado','aperturas','fondos']},
+      {name:'Martes - Espalda',day:'Martes',muscle:'Espalda',exIds:['dominadas','remo_barra','jalones','remo_mancuerna']},
+      {name:'Miércoles - Piernas',day:'Miércoles',muscle:'Piernas',exIds:['sentadilla','peso_muerto','prensa','curl_femoral']},
+      {name:'Jueves - Hombros',day:'Jueves',muscle:'Hombros',exIds:['press_militar','elevaciones_laterales','face_pull']},
+      {name:'Viernes - Brazos y Core',day:'Viernes',muscle:'Brazos / Core',exIds:['curl_barra','extension_triceps','curl_martillo','plancha','russian_twist']}
+    ]
+  };
+  const tpl=templates[days]||templates[4];
+  appData.routine=tpl.map(t=>({...t,exercises:t.exIds.map(id=>allExercises.find(e=>e.id===id)).filter(Boolean)}));
+  saveData(); showToast(`✅ Rutina de ${appData.routine.length} días creada`,3000); switchView('routine');
+}
+
+function addChatBubble(role,text){
+  const area=document.getElementById('chatArea');
+  const div=document.createElement('div'); div.className=`ai-bubble ${role}`; div.textContent=text;
+  area.appendChild(div); area.scrollTop=area.scrollHeight; return div;
+}
+async function sendChat(){
+  const input=document.getElementById('chatInput'); const msg=input.value.trim(); if(!msg) return;
+  input.value=''; addChatBubble('user',msg);
+  const typing=document.createElement('div'); typing.className='typing'; typing.innerHTML='<span></span><span></span><span></span>';
+  document.getElementById('chatArea').appendChild(typing); document.getElementById('chatArea').scrollTop=99999;
+  const sys=`Eres un entrenador personal y nutricionista experto. Responde en español de forma concisa y práctica. Rutina actual: ${JSON.stringify(appData.routine.map(r=>r.name))}. Entrenamientos: ${appData.workouts.length}. Máximo 3-4 frases, directo y útil.`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:sys,messages:[{role:'user',content:msg}]})});
+    const data=await resp.json();
+    const reply=data.content?.map(b=>b.text||'').join('')||'No pude procesar, intenta de nuevo.';
+    typing.remove(); addChatBubble('ai',reply);
+  } catch(e){ typing.remove(); addChatBubble('ai','Error de conexión. Intenta de nuevo 🔄'); }
+}
+
+// INIT
+renderHome();
+</script>
+</body>
+</html>
