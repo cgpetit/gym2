@@ -197,7 +197,7 @@
     <div class="card card-primary" style="cursor:pointer" onclick="switchView('ai')">
       <div style="display:flex;align-items:center;gap:12px;">
         <span style="font-size:28px;">🤖</span>
-        <div><div style="font-size:14px;font-weight:800;">Crear rutina con IA</div><div style="font-size:12px;color:var(--t2);margin-top:2px;">Dime tus objetivos y genero tu plan personalizado</div></div>
+        <div><div style="font-size:14px;font-weight:800;">Crear mi rutina</div><div style="font-size:12px;color:var(--t2);margin-top:2px;">Dime tus objetivos y genero tu plan</div></div>
         <span style="margin-left:auto;color:var(--dxc-orange);font-size:18px;">→</span>
       </div>
     </div>
@@ -209,31 +209,22 @@
       <h2 style="font-size:17px;font-weight:800;">Mi Rutina</h2>
       <button class="btn btn-primary btn-sm" onclick="openModal('routineEditorModal')">+ Nuevo día</button>
     </div>
+    <div id="suggestBanner"></div>
     <div id="routineContainer"></div>
     <div id="routineEmpty" style="text-align:center;padding:36px 16px;display:none;">
       <div style="font-size:44px;margin-bottom:10px;">📋</div>
       <div style="font-weight:800;font-size:15px;margin-bottom:5px;">Sin rutina todavía</div>
       <div style="color:var(--t2);font-size:12px;margin-bottom:18px;">Usa la IA para generar tu plan personalizado</div>
-      <button class="btn btn-primary" onclick="switchView('ai')">🤖 Generar con IA</button>
+      <button class="btn btn-primary" onclick="switchView('ai')">🚀 Generar rutina</button>
     </div>
   </div>
 
   <!-- LOG -->
   <div id="view-log" class="view">
-    <h2 style="font-size:17px;font-weight:800;margin-bottom:12px;">Registrar Entrenamiento</h2>
-    <div class="card card-primary">
-      <div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Ejercicio activo</div>
-      <div id="activeExerciseName" style="font-size:15px;font-weight:800;">Selecciona un ejercicio</div>
-      <div id="activeExerciseMeta" style="font-size:11.5px;color:var(--t2);margin-top:2px;"></div>
-    </div>
-    <div class="card card-info">
-      <div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:9px;">Series registradas</div>
-      <div id="setsContainer"><div style="text-align:center;color:var(--t3);font-size:13px;padding:10px 0;">Selecciona un ejercicio para empezar</div></div>
-      <button class="btn btn-outline btn-sm" style="margin-top:9px;width:100%;" id="addSetBtn" onclick="addSet()" disabled>+ Añadir serie</button>
-    </div>
-    <div class="section-title">Ejercicios de hoy</div>
+    <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">Registrar Entrenamiento</h2>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:12px;">Toca un ejercicio para desplegar sus series. Introduce el peso (kg) y las repeticiones de cada serie.</p>
     <div id="logExerciseList"></div>
-    <button class="btn btn-green btn-full" onclick="finishWorkout()" id="finishBtn" style="margin-top:8px;" disabled>✅ Finalizar entrenamiento</button>
+    <button class="btn btn-green btn-full" onclick="finishWorkout()" id="finishBtn" style="margin-top:8px;" disabled>✅ Finalizar y guardar entrenamiento</button>
   </div>
 
   <!-- PROGRESS -->
@@ -252,6 +243,12 @@
         <div class="heat-cell l3" style="width:12px;height:12px;flex-shrink:0;"></div><span style="font-size:10px;color:var(--t3);">Completo</span>
       </div>
     </div>
+    <div class="section-title">Evolución por ejercicio</div>
+    <div id="progressionContainer"></div>
+
+    <div class="section-title">Récords personales 🏅</div>
+    <div id="prContainer"></div>
+
     <div class="section-title">Historial</div>
     <div id="workoutHistory"></div>
   </div>
@@ -297,7 +294,7 @@
       <div class="form-group" style="margin-top:10px;"><label>Notas (lesiones, etc.)</label>
         <textarea id="notesInput" rows="2" placeholder="Ej: dolor de rodilla, evitar impacto"></textarea>
       </div>
-      <button class="btn btn-primary btn-full" style="margin-top:4px;" onclick="generateRoutineWithAI()">🚀 Generar mi rutina con IA</button>
+      <button class="btn btn-primary btn-full" style="margin-top:4px;" onclick="generateRoutineWithAI()">🚀 Generar mi rutina</button>
     </div>
     <div class="section-title">Chat con IA</div>
     <div class="card" style="padding:14px;">
@@ -1078,37 +1075,45 @@ const saveData = () => localStorage.setItem('gymAiData3', JSON.stringify(appData
 // ═══════════════════════════════════
 const exerciseDB = {
   pecho:[
-    { id:'press_banca', name:'Press de Banca', emoji:'🏋️', muscles:'Pectoral mayor, Deltoides anterior, Tríceps', muscle_group:'pecho', type:'compound', sets:'3-4', reps:'8-12', tips:'Escápulas retraídas y deprimidas. Baja la barra hasta rozar el pecho controladamente. No rebotas.' },
-    { id:'press_inclinado', name:'Press Inclinado', emoji:'📐', muscles:'Pectoral superior, Deltoides anterior', muscle_group:'pecho', type:'compound', sets:'3-4', reps:'8-12', tips:'Ángulo 30–45°. Lleva la barra al pecho alto. No arquees la lumbar en exceso.' },
-    { id:'aperturas', name:'Aperturas con Mancuernas', emoji:'🦅', muscles:'Pectoral mayor (externo), Deltoides ant.', muscle_group:'pecho', type:'isolation', sets:'3', reps:'12-15', tips:'Leve flexión de codo durante todo el movimiento. Imagina abrazar un árbol grande.' },
-    { id:'fondos', name:'Fondos en Paralelas', emoji:'💪', muscles:'Pectoral inferior, Tríceps, Deltoides ant.', muscle_group:'pecho', type:'compound', sets:'3', reps:'8-15', tips:'Inclínate hacia adelante para enfatizar pecho. Baja hasta que los hombros estén al nivel de los codos.' }
+    { id:'press_banca', name:'Press de Banca', emoji:'🏋️', muscles:'Pectoral mayor, Deltoides anterior, Tríceps', muscle_group:'pecho', equip:'barra', type:'compound', sets:'3-4', reps:'8-12', tips:'Escápulas retraídas y deprimidas. Baja la barra hasta rozar el pecho controladamente. No rebotas.' },
+    { id:'press_inclinado', name:'Press Inclinado', emoji:'📐', muscles:'Pectoral superior, Deltoides anterior', muscle_group:'pecho', equip:'barra', type:'compound', sets:'3-4', reps:'8-12', tips:'Ángulo 30–45°. Lleva la barra al pecho alto. No arquees la lumbar en exceso.' },
+    { id:'aperturas', name:'Aperturas con Mancuernas', emoji:'🦅', muscles:'Pectoral mayor (externo), Deltoides ant.', muscle_group:'pecho', equip:'mancuerna', type:'isolation', sets:'3', reps:'12-15', tips:'Leve flexión de codo durante todo el movimiento. Imagina abrazar un árbol grande.' },
+    { id:'fondos', name:'Fondos en Paralelas', emoji:'💪', muscles:'Pectoral inferior, Tríceps, Deltoides ant.', muscle_group:'pecho', equip:'peso_corporal', type:'compound', sets:'3', reps:'8-15', tips:'Inclínate hacia adelante para enfatizar pecho. Baja hasta que los hombros estén al nivel de los codos.' }
   ],
   espalda:[
-    { id:'dominadas', name:'Dominadas', emoji:'🏔️', muscles:'Dorsal ancho, Bíceps, Romboides, Trapecio', muscle_group:'espalda', type:'compound', sets:'3-4', reps:'6-12', tips:'Deprime los hombros antes de subir. Lleva el pecho hacia la barra. Control en el descenso.' },
-    { id:'remo_barra', name:'Remo con Barra', emoji:'⚓', muscles:'Dorsal ancho, Romboides, Trapecio medio', muscle_group:'espalda', type:'compound', sets:'3-4', reps:'8-12', tips:'Espalda recta a 45°. Tira hacia el abdomen. Retrae las escápulas en el punto final.' },
-    { id:'jalones', name:'Jalones al Pecho en Polea', emoji:'🎿', muscles:'Dorsal ancho, Bíceps, Redondo mayor', muscle_group:'espalda', type:'compound', sets:'3', reps:'10-15', tips:'Lleva la barra al pecho superior. Contrae el dorsal al final. Codos apuntan al suelo.' },
-    { id:'remo_mancuerna', name:'Remo Unilateral', emoji:'🤝', muscles:'Dorsal ancho, Romboides', muscle_group:'espalda', type:'isolation', sets:'3', reps:'10-15', tips:'Rodilla y mano en banco. Tira del codo hacia el techo. No rotas el torso.' }
+    { id:'dominadas', name:'Dominadas', emoji:'🏔️', muscles:'Dorsal ancho, Bíceps, Romboides, Trapecio', muscle_group:'espalda', equip:'peso_corporal', type:'compound', sets:'3-4', reps:'6-12', tips:'Deprime los hombros antes de subir. Lleva el pecho hacia la barra. Control en el descenso.' },
+    { id:'remo_barra', name:'Remo con Barra', emoji:'⚓', muscles:'Dorsal ancho, Romboides, Trapecio medio', muscle_group:'espalda', equip:'barra', type:'compound', sets:'3-4', reps:'8-12', tips:'Espalda recta a 45°. Tira hacia el abdomen. Retrae las escápulas en el punto final.' },
+    { id:'jalones', name:'Jalones al Pecho en Polea', emoji:'🎿', muscles:'Dorsal ancho, Bíceps, Redondo mayor', muscle_group:'espalda', equip:'maquina', type:'compound', sets:'3', reps:'10-15', tips:'Lleva la barra al pecho superior. Contrae el dorsal al final. Codos apuntan al suelo.' },
+    { id:'remo_mancuerna', name:'Remo Unilateral', emoji:'🤝', muscles:'Dorsal ancho, Romboides', muscle_group:'espalda', equip:'mancuerna', type:'isolation', sets:'3', reps:'10-15', tips:'Rodilla y mano en banco. Tira del codo hacia el techo. No rotas el torso.' }
   ],
   piernas:[
-    { id:'sentadilla', name:'Sentadilla con Barra', emoji:'🏋️', muscles:'Cuádriceps, Glúteos, Isquiotibiales, Adductores', muscle_group:'piernas', type:'compound', sets:'4', reps:'6-10', tips:'Rodillas en la dirección de las puntas del pie. Profundidad mínima al paralelo. Core activado.' },
-    { id:'peso_muerto', name:'Peso Muerto', emoji:'⚡', muscles:'Isquiotibiales, Glúteos, Erector espinal', muscle_group:'piernas', type:'compound', sets:'3-4', reps:'5-8', tips:'Espalda siempre neutra. La barra rozando las piernas. Empuja el suelo con los pies al subir.' },
-    { id:'prensa', name:'Prensa de Piernas', emoji:'🔩', muscles:'Cuádriceps, Glúteos, Isquiotibiales', muscle_group:'piernas', type:'compound', sets:'3-4', reps:'10-15', tips:'Pies a anchura de hombros. No bloquees las rodillas arriba. Baja hasta 90° de flexión.' },
-    { id:'curl_femoral', name:'Curl Femoral en Máquina', emoji:'🦵', muscles:'Isquiotibiales, Glúteos', muscle_group:'piernas', type:'isolation', sets:'3', reps:'12-15', tips:'Movimiento lento y controlado. No uses el impulso. Aprieta el glúteo al final.' }
+    { id:'sentadilla', name:'Sentadilla con Barra', emoji:'🏋️', muscles:'Cuádriceps, Glúteos, Isquiotibiales, Adductores', muscle_group:'piernas', equip:'barra', type:'compound', sets:'4', reps:'6-10', tips:'Rodillas en la dirección de las puntas del pie. Profundidad mínima al paralelo. Core activado.' },
+    { id:'peso_muerto', name:'Peso Muerto', emoji:'⚡', muscles:'Isquiotibiales, Glúteos, Erector espinal', muscle_group:'piernas', equip:'barra', type:'compound', sets:'3-4', reps:'5-8', tips:'Espalda siempre neutra. La barra rozando las piernas. Empuja el suelo con los pies al subir.' },
+    { id:'prensa', name:'Prensa de Piernas', emoji:'🔩', muscles:'Cuádriceps, Glúteos, Isquiotibiales', muscle_group:'piernas', equip:'maquina', type:'compound', sets:'3-4', reps:'10-15', tips:'Pies a anchura de hombros. No bloquees las rodillas arriba. Baja hasta 90° de flexión.' },
+    { id:'curl_femoral', name:'Curl Femoral en Máquina', emoji:'🦵', muscles:'Isquiotibiales, Glúteos', muscle_group:'piernas', equip:'maquina', type:'isolation', sets:'3', reps:'12-15', tips:'Movimiento lento y controlado. No uses el impulso. Aprieta el glúteo al final.' }
   ],
   hombros:[
-    { id:'press_militar', name:'Press Militar', emoji:'🎯', muscles:'Deltoides ant./lat., Tríceps, Trapecio', muscle_group:'hombros', type:'compound', sets:'3-4', reps:'8-12', tips:'Core activado. Barra en frente a la barbilla. No hiperextiendas la espalda baja.' },
-    { id:'elevaciones_laterales', name:'Elevaciones Laterales', emoji:'🦋', muscles:'Deltoides lateral', muscle_group:'hombros', type:'isolation', sets:'3-4', reps:'12-20', tips:'Leve inclinación hacia adelante. Eleva hasta nivel de hombros. Codos ligeramente flexionados.' },
-    { id:'face_pull', name:'Face Pull en Polea', emoji:'🎣', muscles:'Deltoides posterior, Romboides, Manguito rotador', muscle_group:'hombros', type:'isolation', sets:'3', reps:'15-20', tips:'Polea alta con cuerda. Tira hacia la cara. Codos altos y abiertos al final.' }
+    { id:'press_militar', name:'Press Militar', emoji:'🎯', muscles:'Deltoides ant./lat., Tríceps, Trapecio', muscle_group:'hombros', equip:'barra', type:'compound', sets:'3-4', reps:'8-12', tips:'Core activado. Barra en frente a la barbilla. No hiperextiendas la espalda baja.' },
+    { id:'elevaciones_laterales', name:'Elevaciones Laterales', emoji:'🦋', muscles:'Deltoides lateral', muscle_group:'hombros', equip:'mancuerna', type:'isolation', sets:'3-4', reps:'12-20', tips:'Leve inclinación hacia adelante. Eleva hasta nivel de hombros. Codos ligeramente flexionados.' },
+    { id:'face_pull', name:'Face Pull en Polea', emoji:'🎣', muscles:'Deltoides posterior, Romboides, Manguito rotador', muscle_group:'hombros', equip:'polea', type:'isolation', sets:'3', reps:'15-20', tips:'Polea alta con cuerda. Tira hacia la cara. Codos altos y abiertos al final.' }
   ],
   brazos:[
-    { id:'curl_barra', name:'Curl de Bíceps con Barra', emoji:'💪', muscles:'Bíceps braquial, Braquial', muscle_group:'brazos', type:'isolation', sets:'3-4', reps:'10-15', tips:'Codos pegados al cuerpo todo el tiempo. No balancees el torso. Supinación completa.' },
-    { id:'extension_triceps', name:'Extensión Tríceps en Polea', emoji:'🔗', muscles:'Tríceps braquial (3 cabezas)', muscle_group:'brazos', type:'isolation', sets:'3-4', reps:'12-15', tips:'Codos fijos al cuerpo. Extensión completa al fondo. No uses el peso corporal.' },
-    { id:'curl_martillo', name:'Curl Martillo', emoji:'🔨', muscles:'Bíceps, Braquial, Braquiorradial', muscle_group:'brazos', type:'isolation', sets:'3', reps:'12-15', tips:'Agarre neutro (pulgar arriba). Mueve solo el antebrazo. Útil para antebrazo y braquial.' }
+    { id:'curl_barra', name:'Curl de Bíceps con Barra', emoji:'💪', muscles:'Bíceps braquial, Braquial', muscle_group:'brazos', equip:'barra', type:'isolation', sets:'3-4', reps:'10-15', tips:'Codos pegados al cuerpo todo el tiempo. No balancees el torso. Supinación completa.' },
+    { id:'extension_triceps', name:'Extensión Tríceps en Polea', emoji:'🔗', muscles:'Tríceps braquial (3 cabezas)', muscle_group:'brazos', equip:'polea', type:'isolation', sets:'3-4', reps:'12-15', tips:'Codos fijos al cuerpo. Extensión completa al fondo. No uses el peso corporal.' },
+    { id:'curl_martillo', name:'Curl Martillo', emoji:'🔨', muscles:'Bíceps, Braquial, Braquiorradial', muscle_group:'brazos', equip:'mancuerna', type:'isolation', sets:'3', reps:'12-15', tips:'Agarre neutro (pulgar arriba). Mueve solo el antebrazo. Útil para antebrazo y braquial.' }
   ],
   core:[
-    { id:'plancha', name:'Plancha Frontal', emoji:'🏄', muscles:'Transverso, Recto abdominal, Oblicuos', muscle_group:'core', type:'isolation', sets:'3', reps:'30-60s', tips:'Cuerpo en línea recta cabeza-talones. No dejes caer la cadera. Respira con normalidad.' },
-    { id:'crunch', name:'Crunch Abdominal', emoji:'🌀', muscles:'Recto abdominal (porción superior)', muscle_group:'core', type:'isolation', sets:'3-4', reps:'15-25', tips:'No jales el cuello con las manos. Contrae el abdomen al subir. Espalda baja en el suelo.' },
-    { id:'russian_twist', name:'Russian Twist', emoji:'🌪️', muscles:'Oblicuos, Transverso abdominal', muscle_group:'core', type:'isolation', sets:'3', reps:'20-30 total', tips:'Levanta los pies para mayor dificultad. El giro sale del torso, no de los brazos. Añade peso.' }
+    { id:'plancha', name:'Plancha Frontal', emoji:'🏄', muscles:'Transverso, Recto abdominal, Oblicuos', muscle_group:'core', equip:'peso_corporal', type:'isolation', sets:'3', reps:'30-60s', tips:'Cuerpo en línea recta cabeza-talones. No dejes caer la cadera. Respira con normalidad.' },
+    { id:'crunch', name:'Crunch Abdominal', emoji:'🌀', muscles:'Recto abdominal (porción superior)', muscle_group:'core', equip:'peso_corporal', type:'isolation', sets:'3-4', reps:'15-25', tips:'No jales el cuello con las manos. Contrae el abdomen al subir. Espalda baja en el suelo.' },
+    { id:'russian_twist', name:'Russian Twist', emoji:'🌪️', muscles:'Oblicuos, Transverso abdominal', muscle_group:'core', equip:'peso_corporal', type:'isolation', sets:'3', reps:'20-30 total', tips:'Levanta los pies para mayor dificultad. El giro sale del torso, no de los brazos. Añade peso.' },
+    { id:'mountain_climbers', name:'Mountain Climbers', emoji:'⛰️', muscles:'Core, Flexores de cadera, Hombros', muscle_group:'core', equip:'peso_corporal', type:'compound', sets:'3', reps:'30-45s', tips:'Posición de plancha. Lleva las rodillas al pecho de forma alterna y rápida. Cadera estable.' }
+  ],
+  extra:[
+    { id:'flexiones', name:'Flexiones (Push-up)', emoji:'🙇', muscles:'Pectoral, Tríceps, Deltoides anterior', muscle_group:'pecho', equip:'peso_corporal', type:'compound', sets:'3-4', reps:'10-20', tips:'Cuerpo recto como una tabla. Codos a ~45° del torso. Baja hasta casi rozar el suelo.' },
+    { id:'sentadilla_corporal', name:'Sentadilla sin Peso', emoji:'🦿', muscles:'Cuádriceps, Glúteos', muscle_group:'piernas', equip:'peso_corporal', type:'compound', sets:'3-4', reps:'15-25', tips:'Pies a anchura de hombros. Baja como si te sentaras en una silla. Talones siempre en el suelo.' },
+    { id:'zancadas', name:'Zancadas', emoji:'🚶', muscles:'Cuádriceps, Glúteos, Isquiotibiales', muscle_group:'piernas', equip:'mancuerna', type:'compound', sets:'3', reps:'10-12 por pierna', tips:'Paso largo, rodilla trasera casi al suelo. Rodilla delantera no pasa la punta del pie.' },
+    { id:'press_mancuerna_hombro', name:'Press Hombro Mancuerna', emoji:'🏋️', muscles:'Deltoides anterior/lateral, Tríceps', muscle_group:'hombros', equip:'mancuerna', type:'compound', sets:'3-4', reps:'8-12', tips:'Sentado o de pie. Empuja las mancuernas arriba sin bloquear bruscamente. Core firme.' },
+    { id:'sentadilla_mancuerna', name:'Sentadilla con Mancuernas', emoji:'💪', muscles:'Cuádriceps, Glúteos', muscle_group:'piernas', equip:'mancuerna', type:'compound', sets:'3-4', reps:'10-15', tips:'Mancuernas a los lados o una en el pecho (goblet). Espalda recta, baja al paralelo.' }
   ]
 };
 
@@ -1116,6 +1121,136 @@ const allExercises = Object.values(exerciseDB).flat();
 
 function getIllustration(exId) {
   return illustrations[exId] || null;
+}
+
+// Fotos reales (dominio público — free-exercise-db). Posición inicial [0] y final [1].
+const EXDB_BASE='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+const exercisePhotos = {
+  press_banca:['Barbell_Bench_Press_-_Medium_Grip/0.jpg','Barbell_Bench_Press_-_Medium_Grip/1.jpg'],
+  press_inclinado:['Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg','Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg'],
+  aperturas:['Dumbbell_Flyes/0.jpg','Dumbbell_Flyes/1.jpg'],
+  fondos:['Dips_-_Chest_Version/0.jpg','Dips_-_Chest_Version/1.jpg'],
+  dominadas:['Pullups/0.jpg','Pullups/1.jpg'],
+  remo_barra:['Bent_Over_Barbell_Row/0.jpg','Bent_Over_Barbell_Row/1.jpg'],
+  jalones:['Wide-Grip_Lat_Pulldown/0.jpg','Wide-Grip_Lat_Pulldown/1.jpg'],
+  remo_mancuerna:['One-Arm_Dumbbell_Row/0.jpg','One-Arm_Dumbbell_Row/1.jpg'],
+  sentadilla:['Barbell_Squat/0.jpg','Barbell_Squat/1.jpg'],
+  peso_muerto:['Barbell_Deadlift/0.jpg','Barbell_Deadlift/1.jpg'],
+  prensa:['Leg_Press/0.jpg','Leg_Press/1.jpg'],
+  curl_femoral:['Lying_Leg_Curls/0.jpg','Lying_Leg_Curls/1.jpg'],
+  press_militar:['Standing_Military_Press/0.jpg','Standing_Military_Press/1.jpg'],
+  elevaciones_laterales:['Side_Lateral_Raise/0.jpg','Side_Lateral_Raise/1.jpg'],
+  face_pull:['Face_Pull/0.jpg','Face_Pull/1.jpg'],
+  curl_barra:['Barbell_Curl/0.jpg','Barbell_Curl/1.jpg'],
+  extension_triceps:['Triceps_Pushdown/0.jpg','Triceps_Pushdown/1.jpg'],
+  curl_martillo:['Hammer_Curls/0.jpg','Hammer_Curls/1.jpg'],
+  plancha:['Plank/0.jpg','Plank/1.jpg'],
+  crunch:['Crunches/0.jpg','Crunches/1.jpg'],
+  russian_twist:['Russian_Twist/0.jpg','Russian_Twist/1.jpg'],
+  mountain_climbers:['Mountain_Climbers/0.jpg','Mountain_Climbers/1.jpg'],
+  flexiones:['Pushups/0.jpg','Pushups/1.jpg'],
+  sentadilla_corporal:['Bodyweight_Squat/0.jpg','Bodyweight_Squat/1.jpg'],
+  zancadas:['Dumbbell_Lunges/0.jpg','Dumbbell_Lunges/1.jpg'],
+  press_mancuerna_hombro:['Dumbbell_Shoulder_Press/0.jpg','Dumbbell_Shoulder_Press/1.jpg'],
+  sentadilla_mancuerna:['Dumbbell_Squat/0.jpg','Dumbbell_Squat/1.jpg']
+};
+function getPhotos(exId){ return exercisePhotos[exId] ? exercisePhotos[exId].map(p=>EXDB_BASE+p) : null; }
+
+// ═══════════════════════════════════
+// PROGRESSION & HISTORY HELPERS
+// (basado en sobrecarga progresiva: comparar con la sesión anterior)
+// ═══════════════════════════════════
+function exerciseKey(ex){ return ex.id || ex.name; }
+
+// Devuelve todas las sesiones donde aparece el ejercicio, ordenadas por fecha
+function getExerciseHistory(key){
+  const hist=[];
+  [...appData.workouts].sort((a,b)=>a.id-b.id).forEach(w=>{
+    (w.exercises||[]).forEach(ex=>{
+      if((ex.id||ex.name)===key && ex.sets && ex.sets.length){
+        const validSets=ex.sets.filter(s=>(s.weight||0)>0 || (s.reps||0)>0);
+        if(validSets.length){
+          const topSet=validSets.reduce((m,s)=>(s.weight>m.weight?s:m), validSets[0]);
+          const vol=validSets.reduce((sum,s)=>sum+(s.weight*s.reps||0),0);
+          hist.push({date:w.date, id:w.id, sets:validSets, topWeight:topSet.weight||0, topReps:topSet.reps||0, volume:Math.round(vol), e1rm:est1RM(topSet.weight,topSet.reps)});
+        }
+      }
+    });
+  });
+  return hist;
+}
+
+// Estimación de 1RM (fórmula de Epley) para medir fuerza real
+function est1RM(weight,reps){
+  if(!weight||!reps) return 0;
+  return Math.round(weight*(1+reps/30));
+}
+
+// Última vez que se hizo el ejercicio
+function getLastPerformance(key){
+  const h=getExerciseHistory(key);
+  return h.length ? h[h.length-1] : null;
+}
+
+// Récord personal (mayor peso levantado)
+function getPR(key){
+  const h=getExerciseHistory(key);
+  if(!h.length) return null;
+  return h.reduce((m,s)=>(s.topWeight>m.topWeight?s:m), h[0]);
+}
+
+// Detecta estancamiento: sin mejora de peso/volumen en las últimas 3 sesiones
+function detectPlateau(key){
+  const h=getExerciseHistory(key);
+  if(h.length<3) return false;
+  const last3=h.slice(-3);
+  const weights=last3.map(s=>s.topWeight);
+  const vols=last3.map(s=>s.volume);
+  const noWeightGain = weights[2]<=weights[0];
+  const noVolGain = vols[2]<=vols[0];
+  return noWeightGain && noVolGain;
+}
+
+// Mapa de ejercicios alternativos por grupo muscular (para rotación / swaps)
+const alternativesMap = {
+  press_banca:['press_inclinado','fondos','aperturas'],
+  press_inclinado:['press_banca','aperturas','fondos'],
+  aperturas:['press_inclinado','press_banca','fondos'],
+  fondos:['press_banca','press_inclinado','extension_triceps'],
+  dominadas:['jalones','remo_barra','remo_mancuerna'],
+  remo_barra:['remo_mancuerna','jalones','dominadas'],
+  jalones:['dominadas','remo_barra','remo_mancuerna'],
+  remo_mancuerna:['remo_barra','jalones','dominadas'],
+  sentadilla:['prensa','peso_muerto','curl_femoral'],
+  peso_muerto:['curl_femoral','sentadilla','prensa'],
+  prensa:['sentadilla','curl_femoral','peso_muerto'],
+  curl_femoral:['peso_muerto','prensa','sentadilla'],
+  press_militar:['elevaciones_laterales','face_pull'],
+  elevaciones_laterales:['press_militar','face_pull'],
+  face_pull:['elevaciones_laterales','press_militar'],
+  curl_barra:['curl_martillo','extension_triceps'],
+  extension_triceps:['fondos','curl_barra','curl_martillo'],
+  curl_martillo:['curl_barra','extension_triceps'],
+  plancha:['crunch','russian_twist','mountain_climbers'],
+  crunch:['plancha','russian_twist','mountain_climbers'],
+  russian_twist:['crunch','plancha','mountain_climbers'],
+  mountain_climbers:['plancha','russian_twist','crunch'],
+  flexiones:['press_banca','fondos','aperturas'],
+  sentadilla_corporal:['sentadilla','sentadilla_mancuerna','zancadas'],
+  zancadas:['sentadilla_corporal','sentadilla_mancuerna','prensa'],
+  press_mancuerna_hombro:['press_militar','elevaciones_laterales'],
+  sentadilla_mancuerna:['sentadilla','sentadilla_corporal','zancadas']
+};
+
+function getAlternatives(key){
+  const ids=alternativesMap[key]||[];
+  return ids.map(id=>allExercises.find(e=>e.id===id)).filter(Boolean);
+}
+
+// ¿Cuántos días lleva la rutina sin tocarse? (para sugerir rotación 4-6 semanas)
+function daysSinceRoutineCreated(){
+  if(appData.routineCreatedAt) return Math.floor((Date.now()-appData.routineCreatedAt)/86400000);
+  return 0;
 }
 
 // ═══════════════════════════════════
@@ -1178,7 +1313,8 @@ function renderTodayCard(){
     container.innerHTML=`<div class="card card-success"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">✅</span><div><div style="font-size:14px;font-weight:800">¡Completado hoy!</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${todayWorkout.exercises?.length||0} ejercicios · ${todayWorkout.totalSets||0} series · ${todayWorkout.volume||0} kg</div></div></div></div>`;
   } else if(match.length>0){
     const d=match[0];
-    container.innerHTML=`<div class="card card-primary" style="cursor:pointer" onclick="switchView('log')"><div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px">HOY · ${todayName.toUpperCase()}</div><div style="font-size:15px;font-weight:800">${d.name}</div><div style="font-size:12px;color:var(--t2);margin-top:3px">${d.exercises?.length||0} ejercicios</div><button class="btn btn-primary btn-full" style="margin-top:11px">💪 Empezar →</button></div>`;
+    const di=appData.routine.indexOf(d);
+    container.innerHTML=`<div class="card card-primary" style="cursor:pointer" onclick="startSessionFromDay(${di})"><div style="font-size:10.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px">HOY · ${todayName.toUpperCase()}</div><div style="font-size:15px;font-weight:800">${d.name}</div><div style="font-size:12px;color:var(--t2);margin-top:3px">${d.exercises?.length||0} ejercicios</div><button class="btn btn-primary btn-full" style="margin-top:11px">💪 Empezar →</button></div>`;
   } else {
     container.innerHTML=`<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:34px;margin-bottom:8px">🗓️</div><div style="font-weight:700;font-size:14px">Descanso hoy</div><div style="color:var(--t2);font-size:12px;margin-top:4px;margin-bottom:12px">O crea/ajusta tu rutina</div><button class="btn btn-outline btn-sm" onclick="switchView('ai')">Crear rutina →</button></div>`;
   }
@@ -1197,6 +1333,7 @@ function calcStreak(){
 function renderRoutine(){
   const container=document.getElementById('routineContainer');
   const empty=document.getElementById('routineEmpty');
+  renderSuggestBanner();
   if(!appData.routine.length){ container.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
   container.innerHTML=appData.routine.map((day,di)=>`
@@ -1229,6 +1366,91 @@ function renderRoutine(){
 }
 function toggleDay(i){ document.getElementById('dayCard'+i).classList.toggle('day-collapsed'); }
 function deleteDay(i){ if(confirm('¿Eliminar este día?')){ appData.routine.splice(i,1); saveData(); renderRoutine(); showToast('Día eliminado'); } }
+
+// ═══════════════════════════════════
+// SUGERENCIA DE CAMBIO DE EJERCICIOS
+// (rotación recomendada cada 4-6 semanas o ante estancamiento)
+// ═══════════════════════════════════
+function getStaleExercises(){
+  const stale=[];
+  const seen=new Set();
+  appData.routine.forEach(day=>(day.exercises||[]).forEach(ex=>{
+    const k=ex.id||ex.name;
+    if(seen.has(k)) return; seen.add(k);
+    if(detectPlateau(k)) stale.push({key:k,name:ex.name,emoji:ex.emoji,reason:'plateau'});
+  }));
+  return stale;
+}
+
+function renderSuggestBanner(){
+  const b=document.getElementById('suggestBanner');
+  if(!appData.routine.length){ b.innerHTML=''; return; }
+  const stale=getStaleExercises();
+  const weeks=Math.floor(daysSinceRoutineCreated()/7);
+  let html='';
+  if(stale.length){
+    html=`<div class="card card-danger" style="cursor:pointer" onclick="suggestSwapFor('${stale[0].key}')">
+      <div style="display:flex;align-items:center;gap:11px">
+        <span style="font-size:26px">🔄</span>
+        <div style="flex:1"><div style="font-size:13.5px;font-weight:800">${stale.length} ejercicio${stale.length>1?'s':''} estancado${stale.length>1?'s':''}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${stale[0].name}${stale.length>1?` y ${stale.length-1} más`:''} sin progreso. Toca para ver alternativas.</div></div>
+        <span style="color:var(--red);font-size:16px;font-weight:700">→</span>
+      </div></div>`;
+  } else if(weeks>=4){
+    html=`<div class="card card-info" style="cursor:pointer" onclick="askAiRotation()">
+      <div style="display:flex;align-items:center;gap:11px">
+        <span style="font-size:26px">📅</span>
+        <div style="flex:1"><div style="font-size:13.5px;font-weight:800">Llevas ${weeks} semanas con esta rutina</div><div style="font-size:12px;color:var(--t2);margin-top:2px">Se recomienda rotar ejercicios cada 4-6 semanas. Pide sugerencias a la IA.</div></div>
+        <span style="color:var(--dxc-blue);font-size:16px;font-weight:700">→</span>
+      </div></div>`;
+  }
+  b.innerHTML=html;
+}
+
+// Modal con alternativas para un ejercicio concreto
+function suggestSwapFor(key){
+  const original=allExercises.find(e=>e.id===key);
+  const alts=getAlternatives(key);
+  const origName=original?original.name:key;
+  const plateau=detectPlateau(key);
+  let body=`<div class="modal-handle"></div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:4px">🔄 Cambiar ejercicio</div>
+    <div style="font-size:12.5px;color:var(--t2);margin-bottom:14px">Sustituir <strong>${origName}</strong> por una alternativa del mismo grupo muscular${plateau?'. Detectamos estancamiento en este ejercicio.':'.'}</div>`;
+  if(!alts.length){
+    body+='<div style="color:var(--t3);font-size:13px;padding:12px;text-align:center">No hay alternativas disponibles para este ejercicio.</div>';
+  } else {
+    body+=alts.map(a=>`
+      <div class="ex-row" onclick="applySwap('${key}','${a.id}')" style="padding:11px 0">
+        <div class="ex-icon">${a.emoji}</div>
+        <div class="ex-info"><div class="ex-name">${a.name}</div><div class="ex-meta">${a.sets} × ${a.reps} · ${a.muscles.split(',')[0]}</div></div>
+        <span style="color:var(--dxc-orange);font-size:12px;font-weight:700">cambiar →</span>
+      </div>`).join('');
+  }
+  body+=`<button class="btn btn-outline btn-full" style="margin-top:14px" onclick="closeModal('exerciseModal')">Cancelar</button>`;
+  document.querySelector('#exerciseModal .modal-sheet').innerHTML=body;
+  openModal('exerciseModal');
+}
+
+// Aplica el cambio en todos los días de la rutina que contengan el ejercicio
+function applySwap(oldKey,newId){
+  const newEx=allExercises.find(e=>e.id===newId);
+  if(!newEx) return;
+  let changed=0;
+  appData.routine.forEach(day=>{
+    (day.exercises||[]).forEach((ex,idx)=>{
+      if((ex.id||ex.name)===oldKey){ day.exercises[idx]={...newEx}; changed++; }
+    });
+  });
+  saveData(); closeModal('exerciseModal'); renderRoutine();
+  showToast(changed?`✅ Cambiado a ${newEx.name}`:'No se encontró en la rutina');
+}
+
+function askAiRotation(){
+  switchView('ai');
+  setTimeout(()=>{
+    document.getElementById('chatInput').value='¿Cómo debería rotar los ejercicios de mi rutina para seguir progresando?';
+    sendChat();
+  },300);
+}
 function saveRoutineDay(){
   const name=document.getElementById('routineDayName').value.trim();
   const muscle=document.getElementById('routineDayMuscle').value;
@@ -1243,9 +1465,25 @@ function openExerciseModal(idOrName){
   let ex=allExercises.find(e=>e.id===idOrName||e.name===idOrName);
   if(!ex) return;
   const illus = getIllustration(ex.id);
+  const photos = ex.id ? getPhotos(ex.id) : null;
+  const photoHtml = photos ? `
+    <div style="margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:1;">
+          <img src="${photos[0]}" alt="${ex.name} inicio" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.style.display='none'">
+          <span style="position:absolute;bottom:6px;left:6px;background:rgba(13,27,64,0.85);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;">1 · INICIO</span>
+        </div>
+        <div style="position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:1;">
+          <img src="${photos[1]}" alt="${ex.name} final" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.style.display='none'">
+          <span style="position:absolute;bottom:6px;left:6px;background:rgba(255,107,53,0.9);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;">2 · FINAL</span>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:10px;color:var(--t3);margin-top:5px;font-weight:600;">Fotos: free-exercise-db (dominio público)</p>
+    </div>` : '';
   const illustrationHtml = illus
     ? `<div class="ex-illustration" style="background:#F8FAFC;border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:14px;">${illus}<p style="text-align:center;font-size:10px;color:var(--t3);margin-top:4px;font-weight:600;">🟠 Músculo principal &nbsp;·&nbsp; 🔵 Secundario</p></div>`
     : '';
+  document.querySelector('#exerciseModal .modal-sheet').innerHTML=`<div class="modal-handle"></div><div id="exerciseModalContent"></div><button class="btn btn-outline btn-full" style="margin-top:12px;" onclick="closeModal('exerciseModal')">Cerrar</button>`;
   document.getElementById('exerciseModalContent').innerHTML=`
     <div style="display:flex;align-items:center;gap:11px;margin-bottom:13px">
       <div style="font-size:32px">${ex.emoji}</div>
@@ -1254,6 +1492,7 @@ function openExerciseModal(idOrName){
         <span class="badge ${ex.type==='compound'?'badge-orange':'badge-blue'}">${ex.type==='compound'?'Compuesto':'Aislamiento'}</span>
       </div>
     </div>
+    ${photoHtml}
     ${illustrationHtml}
     <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px">Músculos</div>
     <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${ex.muscles.split(',').map((m,i)=>`<span class="badge ${i===0?'badge-orange':'badge-blue'}">${m.trim()}</span>`).join('')}</div>
@@ -1261,66 +1500,96 @@ function openExerciseModal(idOrName){
       <div class="card" style="padding:11px;text-align:center;margin-bottom:0"><div style="font-size:19px;font-weight:800;color:var(--dxc-orange)">${ex.sets}</div><div style="font-size:10.5px;color:var(--t2);font-weight:700;text-transform:uppercase">Series</div></div>
       <div class="card" style="padding:11px;text-align:center;margin-bottom:0"><div style="font-size:19px;font-weight:800;color:var(--dxc-blue)">${ex.reps}</div><div style="font-size:10.5px;color:var(--t2);font-weight:700;text-transform:uppercase">Reps</div></div>
     </div>
-    <div style="background:#FFF8F5;border:1px solid #FFD4C2;border-radius:12px;padding:12px">
+    <div style="background:#FFF8F5;border:1px solid #FFD4C2;border-radius:12px;padding:12px;margin-bottom:10px">
       <div style="font-size:11px;font-weight:800;color:var(--dxc-orange);margin-bottom:4px">💡 TÉCNICA CLAVE</div>
       <div style="font-size:13px;line-height:1.6;color:var(--t1)">${ex.tips}</div>
-    </div>`;
+    </div>
+    ${ex.id&&getAlternatives(ex.id).length?`<button class="btn btn-outline btn-full" onclick="suggestSwapFor('${ex.id}')">🔄 Ver ejercicios alternativos</button>`:''}`;
   openModal('exerciseModal');
 }
 
 // ═══════════════════════════════════
-// LOG
+// LOG — registro con peso inline por ejercicio
 // ═══════════════════════════════════
-let currentSession={exercises:[],activeExIdx:-1};
+let currentSession={exercises:[],expandedIdx:-1};
 function startSessionFromDay(di){
   const day=appData.routine[di];
-  currentSession={dayName:day.name,exercises:(day.exercises||[]).map(ex=>({...ex,sets:[],done:false})),activeExIdx:-1};
+  currentSession={dayName:day.name,exercises:(day.exercises||[]).map(ex=>({...ex,sets:[],done:false})),expandedIdx:0};
+  // cada ejercicio arranca con una serie precargada del histórico
+  currentSession.exercises.forEach(ex=>{ const prev=getLastPerformance(exerciseKey(ex)); ex.sets=[{weight:prev?prev.topWeight:0, reps:parseInt(ex.reps)||10}]; });
   switchView('log');
 }
 function renderLogView(){
   const list=document.getElementById('logExerciseList');
   if(!currentSession.exercises.length){
-    list.innerHTML=`<div style="text-align:center;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)"><div style="font-size:34px;margin-bottom:8px">📋</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Sin ejercicios cargados</div><div style="color:var(--t2);font-size:12px;margin-bottom:12px">Ve a Rutina → Iniciar</div><button class="btn btn-outline btn-sm" onclick="switchView('routine')">Ver rutina</button></div>`;
+    list.innerHTML=`<div style="text-align:center;padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)"><div style="font-size:34px;margin-bottom:8px">📋</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Sin ejercicios cargados</div><div style="color:var(--t2);font-size:12px;margin-bottom:12px">Ve a Rutina y pulsa "▶ Iniciar" en un día</div><button class="btn btn-outline btn-sm" onclick="switchView('routine')">Ver rutina</button></div>`;
     document.getElementById('finishBtn').disabled=true; return;
   }
   document.getElementById('finishBtn').disabled=false;
-  list.innerHTML=currentSession.exercises.map((ex,i)=>`
-    <div class="ex-row" onclick="selectExercise(${i})" style="${i===currentSession.activeExIdx?'background:#FFF0E8;border-radius:12px;padding:10px 8px;':''}">
-      <div class="ex-icon">${ex.emoji||'💪'}</div>
-      <div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-meta">${ex.sets?.length||0} series registradas</div></div>
-      <div class="ex-check ${ex.done?'done':''}">${ex.done?'✓':''}</div>
-    </div>`).join('');
-  if(currentSession.activeExIdx>=0){
-    const ex=currentSession.exercises[currentSession.activeExIdx];
-    document.getElementById('activeExerciseName').textContent=ex.name;
-    document.getElementById('activeExerciseMeta').textContent=`Objetivo: ${ex.sets_target||ex.sets} series × ${ex.reps} reps`;
-    document.getElementById('addSetBtn').disabled=false;
-    renderSets();
-  }
+  list.innerHTML=currentSession.exercises.map((ex,i)=>{
+    const open=i===currentSession.expandedIdx;
+    const key=exerciseKey(ex);
+    const last=getLastPerformance(key);
+    const pr=getPR(key);
+    const totalDone=(ex.sets||[]).filter(s=>(s.weight||0)>0||(s.reps||0)>0).length;
+    const lastInfo = last ? `📌 Última vez: ${last.topWeight}kg × ${last.topReps} reps${pr?` · 🏅 PR ${pr.topWeight}kg`:''}` : 'Primera vez con este ejercicio';
+    const setsHtml = (ex.sets||[]).map((s,si)=>`
+      <div class="set-row">
+        <div class="set-num">${si+1}</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <label style="font-size:9px;margin:0;color:var(--t3)">PESO (KG)</label>
+          <input type="number" value="${s.weight||''}" placeholder="kg" min="0" step="2.5" inputmode="decimal" onchange="updateSet(${i},${si},'weight',this.value)" style="text-align:center;font-weight:700" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <label style="font-size:9px;margin:0;color:var(--t3)">REPS</label>
+          <input type="number" value="${s.reps||''}" placeholder="reps" min="0" inputmode="numeric" onchange="updateSet(${i},${si},'reps',this.value)" style="text-align:center;font-weight:700" />
+        </div>
+        <button onclick="removeSet(${i},${si})" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3);align-self:flex-end;padding-bottom:6px">×</button>
+      </div>`).join('');
+    return `<div class="day-card" style="margin-bottom:10px">
+      <div class="day-header" onclick="toggleLogEx(${i})" style="padding:13px 15px">
+        <div style="display:flex;align-items:center;gap:11px;flex:1">
+          <div class="ex-icon">${ex.emoji||'💪'}</div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:800">${ex.name}</div>
+            <div style="font-size:11px;color:var(--t2);margin-top:1px">${totalDone>0?`${totalDone} serie${totalDone>1?'s':''} registrada${totalDone>1?'s':''}`:`Objetivo: ${ex.sets} × ${ex.reps}`}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="ex-check ${ex.done?'done':''}">${ex.done?'✓':''}</div>
+          <span style="color:var(--t3);font-size:16px;transform:rotate(${open?'180deg':'0'});transition:transform 0.2s">▾</span>
+        </div>
+      </div>
+      ${open?`<div style="padding:0 15px 14px">
+        <div style="background:#FFF8F5;border:1px solid #FFD4C2;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:11.5px;color:var(--t1)">${lastInfo}</div>
+        ${setsHtml}
+        <div style="display:flex;gap:7px;margin-top:10px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="addSet(${i})">+ Añadir serie</button>
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="openExerciseModal('${ex.id||ex.name}')">📷 Ver cómo se hace</button>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+  updateFinishLabel();
 }
-function selectExercise(i){ currentSession.activeExIdx=i; renderLogView(); document.getElementById('setsContainer').scrollIntoView({behavior:'smooth',block:'center'}); }
-function renderSets(){
-  const ex=currentSession.exercises[currentSession.activeExIdx];
-  if(!ex) return;
-  const sets=ex.sets||[];
-  const c=document.getElementById('setsContainer');
-  if(!sets.length){ c.innerHTML='<div style="text-align:center;color:var(--t3);font-size:13px;padding:8px 0">Añade tu primera serie ↓</div>'; return; }
-  c.innerHTML=sets.map((s,i)=>`
-    <div class="set-row">
-      <div class="set-num">${i+1}</div>
-      <input type="number" value="${s.weight||0}" placeholder="kg" min="0" step="2.5" onchange="updateSet(${i},'weight',this.value)" />
-      <input type="number" value="${s.reps||0}" placeholder="reps" min="0" onchange="updateSet(${i},'reps',this.value)" />
-      <button onclick="removeSet(${i})" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3)">×</button>
-    </div>`).join('')+`<div style="font-size:11px;color:var(--t3);padding-top:5px;text-align:center">kg · reps por serie</div>`;
+function toggleLogEx(i){ currentSession.expandedIdx = currentSession.expandedIdx===i?-1:i; renderLogView(); }
+function addSet(i){ const ex=currentSession.exercises[i]; ex.sets=ex.sets||[]; const last=ex.sets[ex.sets.length-1]; ex.sets.push({weight:last?.weight||0,reps:last?.reps||(parseInt(ex.reps)||10)}); markDone(ex); renderLogView(); }
+function removeSet(i,si){ const ex=currentSession.exercises[i]; ex.sets.splice(si,1); markDone(ex); renderLogView(); }
+function updateSet(i,si,field,val){ const ex=currentSession.exercises[i]; ex.sets[si][field]=parseFloat(val)||0; markDone(ex); updateFinishLabel(); }
+function markDone(ex){ ex.done=(ex.sets||[]).some(s=>(s.weight||0)>0||(s.reps||0)>0); }
+function updateFinishLabel(){
+  const totalSets=currentSession.exercises.reduce((s,ex)=>s+((ex.sets||[]).filter(x=>(x.weight||0)>0||(x.reps||0)>0).length),0);
+  const vol=currentSession.exercises.reduce((s,ex)=>s+((ex.sets||[]).reduce((sv,set)=>sv+(set.weight*set.reps||0),0)),0);
+  document.getElementById('finishBtn').textContent=`✅ Finalizar · ${totalSets} series · ${Math.round(vol)} kg`;
 }
-function addSet(){ if(currentSession.activeExIdx<0) return; const ex=currentSession.exercises[currentSession.activeExIdx]; const last=ex.sets?.[ex.sets.length-1]; ex.sets=ex.sets||[]; ex.sets.push({weight:last?.weight||0,reps:parseInt(ex.reps)||10}); renderSets(); }
-function removeSet(i){ const ex=currentSession.exercises[currentSession.activeExIdx]; ex.sets.splice(i,1); if(!ex.sets.length) ex.done=false; renderSets(); renderLogView(); }
-function updateSet(i,field,val){ const ex=currentSession.exercises[currentSession.activeExIdx]; ex.sets[i][field]=parseFloat(val)||0; ex.done=ex.sets.length>0; renderLogView(); }
 function finishWorkout(){
-  const totalSets=currentSession.exercises.reduce((s,ex)=>s+(ex.sets?.length||0),0);
-  const volume=currentSession.exercises.reduce((s,ex)=>s+(ex.sets?.reduce((sv,set)=>sv+(set.weight*set.reps||0),0)||0),0);
-  appData.workouts.push({id:Date.now(),date:new Date().toISOString().split('T')[0],dayName:currentSession.dayName||'Entrenamiento',exercises:currentSession.exercises.map(ex=>({name:ex.name,emoji:ex.emoji,sets:ex.sets})),totalSets,volume:Math.round(volume)});
-  saveData(); currentSession={exercises:[],activeExIdx:-1};
+  const cleanExercises=currentSession.exercises.map(ex=>({name:ex.name,id:ex.id,emoji:ex.emoji,sets:(ex.sets||[]).filter(s=>(s.weight||0)>0||(s.reps||0)>0)}));
+  const totalSets=cleanExercises.reduce((s,ex)=>s+ex.sets.length,0);
+  if(!totalSets){ showToast('⚠️ Introduce al menos una serie con peso/reps'); return; }
+  const volume=cleanExercises.reduce((s,ex)=>s+ex.sets.reduce((sv,set)=>sv+(set.weight*set.reps||0),0),0);
+  appData.workouts.push({id:Date.now(),date:new Date().toISOString().split('T')[0],dayName:currentSession.dayName||'Entrenamiento',exercises:cleanExercises,totalSets,volume:Math.round(volume)});
+  saveData(); currentSession={exercises:[],expandedIdx:-1};
+  document.getElementById('finishBtn').textContent='✅ Finalizar y guardar entrenamiento';
   showToast(`✅ ¡Guardado! ${totalSets} series · ${Math.round(volume)} kg`); switchView('progress');
 }
 
@@ -1333,6 +1602,8 @@ function renderProgress(){
   const grid=document.getElementById('heatmapGrid'); grid.innerHTML='';
   const today=new Date();
   for(let i=27;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); const ds=d.toISOString().split('T')[0]; const n=appData.workouts.filter(w=>w.date===ds).length; const cell=document.createElement('div'); cell.className=`heat-cell ${n===0?'':n===1?'l1':n===2?'l2':'l3'}`; grid.appendChild(cell); }
+  renderProgressionCharts();
+  renderPRs();
   const hist=document.getElementById('workoutHistory');
   if(!appData.workouts.length){ hist.innerHTML='<div style="text-align:center;color:var(--t3);padding:22px;font-size:13px">No hay entrenamientos aún</div>'; return; }
   hist.innerHTML=[...appData.workouts].sort((a,b)=>b.id-a.id).slice(0,12).map(w=>`
@@ -1345,85 +1616,305 @@ function renderProgress(){
     </div>`).join('');
 }
 
+// Dibuja una mini-gráfica SVG de la evolución del peso por ejercicio
+function miniChart(points){
+  if(points.length<2) return '';
+  const w=240,h=70,pad=8;
+  const max=Math.max(...points), min=Math.min(...points);
+  const range=max-min||1;
+  const step=(w-pad*2)/(points.length-1);
+  const coords=points.map((p,i)=>{
+    const x=pad+i*step;
+    const y=h-pad-((p-min)/range)*(h-pad*2);
+    return [x,y];
+  });
+  const line=coords.map((c,i)=>(i===0?'M':'L')+c[0].toFixed(1)+' '+c[1].toFixed(1)).join(' ');
+  const area=line+` L ${coords[coords.length-1][0].toFixed(1)} ${h-pad} L ${pad} ${h-pad} Z`;
+  const dots=coords.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3" fill="#FF6B35"/>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:70px;">
+    <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF6B35" stop-opacity="0.2"/><stop offset="100%" stop-color="#FF6B35" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#areaGrad)"/>
+    <path d="${line}" fill="none" stroke="#FF6B35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+  </svg>`;
+}
+
+function renderProgressionCharts(){
+  const c=document.getElementById('progressionContainer');
+  // ejercicios con al menos 2 sesiones registradas
+  const tracked=[];
+  const seen=new Set();
+  appData.workouts.forEach(w=>(w.exercises||[]).forEach(ex=>{
+    const k=ex.id||ex.name;
+    if(!seen.has(k)){ seen.add(k); const h=getExerciseHistory(k); if(h.length>=2) tracked.push({key:k,name:ex.name,emoji:ex.emoji,hist:h}); }
+  }));
+  if(!tracked.length){
+    c.innerHTML='<div class="card" style="text-align:center;padding:20px;color:var(--t3);font-size:13px">Registra el mismo ejercicio al menos 2 veces para ver tu evolución 📈</div>';
+    return;
+  }
+  c.innerHTML=tracked.map(t=>{
+    const weights=t.hist.map(s=>s.topWeight);
+    const first=weights[0], lastW=weights[weights.length-1];
+    const diff=lastW-first;
+    const plateau=detectPlateau(t.key);
+    const trendBadge = diff>0 ? `<span class="badge badge-green">↑ +${diff}kg</span>`
+                     : diff<0 ? `<span class="badge badge-red">↓ ${diff}kg</span>`
+                     : plateau ? `<span class="badge badge-orange">⚠ Estancado</span>`
+                     : `<span class="badge badge-gray">= igual</span>`;
+    return `<div class="card card-primary" style="padding:15px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${t.emoji||'💪'}</span><span style="font-size:13.5px;font-weight:800">${t.name}</span></div>
+        ${trendBadge}
+      </div>
+      ${miniChart(weights)}
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-top:4px">
+        <span>${t.hist.length} sesiones</span>
+        <span>Peso máx: <strong style="color:var(--dxc-orange)">${Math.max(...weights)}kg</strong></span>
+      </div>
+      ${plateau?`<div style="background:#FFF8F5;border:1px solid #FFD4C2;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:11.5px;color:var(--t1)">⚠️ Sin progreso en 3 sesiones. Considera <span onclick="suggestSwapFor('${t.key}')" style="color:var(--dxc-orange);font-weight:700;cursor:pointer;text-decoration:underline">cambiar este ejercicio</span> o subir el peso.</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderPRs(){
+  const c=document.getElementById('prContainer');
+  const prs=[];
+  const seen=new Set();
+  appData.workouts.forEach(w=>(w.exercises||[]).forEach(ex=>{
+    const k=ex.id||ex.name;
+    if(!seen.has(k)){ seen.add(k); const pr=getPR(k); if(pr&&pr.topWeight>0) prs.push({name:ex.name,emoji:ex.emoji,pr}); }
+  }));
+  if(!prs.length){ c.innerHTML='<div class="card" style="text-align:center;padding:18px;color:var(--t3);font-size:13px">Aún no hay récords. ¡A levantar! 🏋️</div>'; return; }
+  prs.sort((a,b)=>b.pr.topWeight-a.pr.topWeight);
+  c.innerHTML='<div class="card" style="padding:8px 15px">'+prs.map((p,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;${i<prs.length-1?'border-bottom:1px solid var(--border)':''}">
+      <span style="font-size:18px">${p.emoji||'💪'}</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700">${p.name}</div><div style="font-size:10.5px;color:var(--t2)">${p.pr.date} · 1RM est. ${p.pr.e1rm}kg</div></div>
+      <div style="font-size:15px;font-weight:800;color:var(--dxc-orange)">${p.pr.topWeight}<span style="font-size:11px">kg</span></div>
+    </div>`).join('')+'</div>';
+}
+
 // ═══════════════════════════════════
 // AI
 // ═══════════════════════════════════
-async function generateRoutineWithAI(){
-  const goal=document.querySelector('#goalChips .chip.selected')?.dataset.val||'hipertrofia';
-  const days=document.querySelector('#daysChips .chip.selected')?.dataset.val||'4';
-  const level=document.querySelector('#levelChips .chip.selected')?.dataset.val||'intermedio';
-  const equip=document.getElementById('equipSelect').value;
-  const dur=document.getElementById('durationInput').value;
-  const notes=document.getElementById('notesInput').value;
-  showLoading('Generando tu rutina personalizada…');
-  const prompt=`Eres un entrenador personal experto. Crea una rutina de gimnasio COMPLETA.
-PARÁMETROS: Objetivo: ${goal}, Días/semana: ${days}, Nivel: ${level}, Equipo: ${equip}, Duración: ${dur}min, Notas: ${notes||'ninguna'}
-Responde ÚNICAMENTE en JSON válido (sin texto adicional, sin markdown):
-{"routine":[{"name":"Lunes - Nombre","day":"Lunes","muscle":"Grupo muscular","exercises":[{"id":"id_del_ejercicio_de_esta_lista","name":"Nombre ejercicio","emoji":"emoji","muscles":"músculo1, músculo2","muscle_group":"pecho|espalda|piernas|hombros|brazos|core","type":"compound|isolation","sets":"3-4","reps":"8-12","tips":"consejo breve"}]}]}
-IDs disponibles (usa EXACTAMENTE estos cuando corresponda): press_banca, press_inclinado, aperturas, fondos, dominadas, remo_barra, jalones, remo_mancuerna, sentadilla, peso_muerto, prensa, curl_femoral, press_militar, elevaciones_laterales, face_pull, curl_barra, extension_triceps, curl_martillo, plancha, crunch, russian_twist
-Incluye exactamente ${days} días con 4-6 ejercicios cada uno.`;
-  try{
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:prompt}]})});
-    const data=await resp.json();
-    const text=data.content?.map(b=>b.text||'').join('');
-    let js=text.replace(/```json|```/g,'').trim();
-    const s=js.indexOf('{'),e=js.lastIndexOf('}');
-    if(s>=0&&e>=0) js=js.slice(s,e+1);
-    const parsed=JSON.parse(js);
-    if(parsed.routine&&Array.isArray(parsed.routine)){
-      appData.routine=parsed.routine; saveData(); hideLoading();
-      showToast(`✅ Rutina de ${parsed.routine.length} días creada!`,3000);
-      addChatBubble('ai',`🎉 ¡Tu rutina de ${days} días para ${goal} está lista! Ve a 💪 Rutina y pulsa en cualquier ejercicio para ver el diagrama explicativo. ¿Tienes dudas?`);
-      switchView('routine');
-    } else throw new Error('bad json');
-  } catch(e){
-    hideLoading(); generateOfflineRoutine(goal,parseInt(days),level);
+// ═══════════════════════════════════
+// GENERADOR DE RUTINAS (motor de reglas local, funciona sin internet)
+// Respeta: objetivo, días, nivel, equipo y notas/lesiones
+// ═══════════════════════════════════
+
+// Esquema de series/reps según objetivo (basado en literatura de entrenamiento)
+function schemeFor(goal){
+  switch(goal){
+    case 'fuerza': return {sets:'4-5', reps:'3-6', rest:'2-3 min', exPerDay:[4,5]};
+    case 'hipertrofia': return {sets:'3-4', reps:'8-12', rest:'60-90 s', exPerDay:[5,6]};
+    case 'pérdida de grasa': return {sets:'3-4', reps:'12-15', rest:'45-60 s', exPerDay:[5,6]};
+    case 'resistencia': return {sets:'2-3', reps:'15-20', rest:'30-45 s', exPerDay:[5,6]};
+    default: return {sets:'3', reps:'10-12', rest:'60 s', exPerDay:[4,5]}; // bienestar
   }
 }
 
-function generateOfflineRoutine(goal,days,level){
-  const templates={
-    4:[
-      {name:'Lunes - Pecho y Tríceps',day:'Lunes',muscle:'Pecho / Tríceps',exIds:['press_banca','press_inclinado','aperturas','fondos','extension_triceps']},
-      {name:'Martes - Espalda y Bíceps',day:'Martes',muscle:'Espalda / Bíceps',exIds:['dominadas','remo_barra','jalones','remo_mancuerna','curl_barra','curl_martillo']},
-      {name:'Jueves - Piernas',day:'Jueves',muscle:'Piernas',exIds:['sentadilla','peso_muerto','prensa','curl_femoral']},
-      {name:'Viernes - Hombros y Core',day:'Viernes',muscle:'Hombros / Core',exIds:['press_militar','elevaciones_laterales','face_pull','plancha','crunch','russian_twist']}
-    ],
-    3:[
-      {name:'Lunes - Empuje',day:'Lunes',muscle:'Pecho / Hombros / Tríceps',exIds:['press_banca','press_inclinado','press_militar','elevaciones_laterales','extension_triceps']},
-      {name:'Miércoles - Tirón',day:'Miércoles',muscle:'Espalda / Bíceps',exIds:['dominadas','remo_barra','jalones','curl_barra','curl_martillo']},
-      {name:'Viernes - Piernas + Core',day:'Viernes',muscle:'Piernas / Core',exIds:['sentadilla','peso_muerto','prensa','plancha','russian_twist']}
-    ],
-    5:[
-      {name:'Lunes - Pecho',day:'Lunes',muscle:'Pecho',exIds:['press_banca','press_inclinado','aperturas','fondos']},
-      {name:'Martes - Espalda',day:'Martes',muscle:'Espalda',exIds:['dominadas','remo_barra','jalones','remo_mancuerna']},
-      {name:'Miércoles - Piernas',day:'Miércoles',muscle:'Piernas',exIds:['sentadilla','peso_muerto','prensa','curl_femoral']},
-      {name:'Jueves - Hombros',day:'Jueves',muscle:'Hombros',exIds:['press_militar','elevaciones_laterales','face_pull']},
-      {name:'Viernes - Brazos y Core',day:'Viernes',muscle:'Brazos / Core',exIds:['curl_barra','extension_triceps','curl_martillo','plancha','russian_twist']}
-    ]
-  };
-  const tpl=templates[days]||templates[4];
-  appData.routine=tpl.map(t=>({...t,exercises:t.exIds.map(id=>allExercises.find(e=>e.id===id)).filter(Boolean)}));
-  saveData(); showToast(`✅ Rutina de ${appData.routine.length} días creada`,3000); switchView('routine');
+// Equipo disponible -> qué tipos de ejercicio se permiten
+function allowedEquip(equipLabel){
+  if(/completo/i.test(equipLabel)) return ['barra','mancuerna','maquina','polea','peso_corporal'];
+  if(/barra/i.test(equipLabel)) return ['barra','mancuerna','peso_corporal'];
+  if(/solo mancuernas/i.test(equipLabel)) return ['mancuerna','peso_corporal'];
+  if(/calistenia/i.test(equipLabel)) return ['peso_corporal'];
+  if(/bandas/i.test(equipLabel)) return ['peso_corporal','polea']; // bandas ≈ polea ligera
+  return ['barra','mancuerna','maquina','polea','peso_corporal'];
 }
 
+// Analiza notas/lesiones y devuelve grupos/ejercicios a evitar
+function analyzeNotes(notes){
+  const n=(notes||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); // sin acentos
+  const avoidIds=new Set(), warnings=[];
+
+  // 1) Lesiones (evita por grupo de riesgo)
+  if(/rodilla|knee/.test(n)){ ['sentadilla','prensa','zancadas','sentadilla_mancuerna','sentadilla_corporal'].forEach(i=>avoidIds.add(i)); warnings.push('reducí ejercicios de impacto en rodilla'); }
+  if(/hombro|shoulder|manguito/.test(n)){ ['press_militar','press_mancuerna_hombro','press_banca'].forEach(i=>avoidIds.add(i)); warnings.push('evité presses pesados de hombro'); }
+  if(/espalda|lumbar|back|columna/.test(n)){ ['peso_muerto','remo_barra','sentadilla'].forEach(i=>avoidIds.add(i)); warnings.push('evité cargas sobre la espalda baja'); }
+  if(/muneca|wrist/.test(n)){ ['fondos','flexiones'].forEach(i=>avoidIds.add(i)); warnings.push('reduje la carga en muñecas'); }
+  if(/codo|elbow/.test(n)){ ['extension_triceps','fondos'].forEach(i=>avoidIds.add(i)); warnings.push('moderé el trabajo de tríceps por el codo'); }
+
+  // 2) Exclusiones explícitas por nombre de ejercicio
+  // palabra clave -> ids de ejercicios afectados
+  const keywordMap={
+    'sentadilla':['sentadilla','sentadilla_corporal','sentadilla_mancuerna'],
+    'sentadillas':['sentadilla','sentadilla_corporal','sentadilla_mancuerna'],
+    'peso muerto':['peso_muerto'], 'muerto':['peso_muerto'],
+    'press banca':['press_banca'], 'banca':['press_banca'],
+    'press inclinado':['press_inclinado'], 'inclinado':['press_inclinado'],
+    'apertura':['aperturas'], 'aperturas':['aperturas'],
+    'fondo':['fondos'], 'fondos':['fondos'],
+    'flexion':['flexiones'], 'flexiones':['flexiones'],
+    'dominada':['dominadas'], 'dominadas':['dominadas'],
+    'remo':['remo_barra','remo_mancuerna'],
+    'jalon':['jalones'], 'jalones':['jalones'],
+    'prensa':['prensa'],
+    'zancada':['zancadas'], 'zancadas':['zancadas'], 'lunge':['zancadas'],
+    'curl femoral':['curl_femoral'], 'femoral':['curl_femoral'],
+    'press militar':['press_militar'], 'militar':['press_militar'],
+    'elevacion':['elevaciones_laterales'], 'elevaciones':['elevaciones_laterales'], 'laterales':['elevaciones_laterales'],
+    'face pull':['face_pull'],
+    'curl biceps':['curl_barra','curl_martillo'], 'biceps':['curl_barra','curl_martillo'], 'curl':['curl_barra','curl_martillo'],
+    'triceps':['extension_triceps'], 'extension':['extension_triceps'],
+    'martillo':['curl_martillo'],
+    'plancha':['plancha'], 'plank':['plancha'],
+    'crunch':['crunch'], 'abdominal':['crunch'],
+    'russian':['russian_twist'], 'twist':['russian_twist'],
+    'mountain':['mountain_climbers'], 'escalador':['mountain_climbers']
+  };
+  // grupos musculares
+  const groupMap={'pecho':'pecho','pectoral':'pecho','espalda':'espalda','dorsal':'espalda','pierna':'piernas','piernas':'piernas','cuadriceps':'piernas','gluteo':'piernas','hombro':'hombros','hombros':'hombros','deltoide':'hombros','brazo':'brazos','brazos':'brazos','biceps':'brazos','triceps':'brazos','core':'core','abdomen':'core','abdominales':'core'};
+
+  // ¿hay intención de exclusión en el texto?
+  const wantsExclude=/\bno\b|sin |evita|evitar|nada de|quita|quitar|excluye|excluir|no quiero|no me gusta|odio|nunca|prefiero no/.test(n);
+
+  if(wantsExclude){
+    const excluded=new Set();
+    // por nombre de ejercicio
+    Object.keys(keywordMap).forEach(kw=>{
+      if(n.includes(kw)){ keywordMap[kw].forEach(id=>{avoidIds.add(id); excluded.add(kw);}); }
+    });
+    // por grupo muscular (excluye todo el grupo)
+    Object.keys(groupMap).forEach(kw=>{
+      if(n.includes(kw)){
+        const g=groupMap[kw];
+        allExercises.filter(e=>e.muscle_group===g).forEach(e=>avoidIds.add(e.id));
+        excluded.add(kw);
+      }
+    });
+    if(excluded.size) warnings.push('excluí: '+[...excluded].join(', '));
+  }
+
+  return {avoidIds, warnings};
+}
+
+// Selecciona N ejercicios de un grupo respetando equipo y lesiones, priorizando compuestos
+function pickExercises(group, n, allowed, avoidIds){
+  let pool=allExercises.filter(e=>e.muscle_group===group && allowed.includes(e.equip) && !avoidIds.has(e.id));
+  // los compuestos primero
+  pool.sort((a,b)=>(a.type==='compound'?-1:1)-(b.type==='compound'?-1:1));
+  return pool.slice(0,n);
+}
+
+function generateRoutineWithAI(){
+  const goal=document.querySelector('#goalChips .chip.selected')?.dataset.val||'hipertrofia';
+  const days=parseInt(document.querySelector('#daysChips .chip.selected')?.dataset.val||'4');
+  const level=document.querySelector('#levelChips .chip.selected')?.dataset.val||'intermedio';
+  const equip=document.getElementById('equipSelect').value;
+  const notes=document.getElementById('notesInput').value;
+  showLoading('Construyendo tu rutina…');
+  setTimeout(()=>{ buildRoutine(goal,days,level,equip,notes); hideLoading(); },500);
+}
+
+function buildRoutine(goal,days,level,equip,notes){
+  const sch=schemeFor(goal);
+  const allowed=allowedEquip(equip);
+  const {avoidIds,warnings}=analyzeNotes(notes);
+  // nº de ejercicios por día según nivel
+  let exCount = sch.exPerDay[ level==='avanzado'?1 : level==='principiante'?0 : 1 ];
+  if(level==='principiante') exCount=Math.max(4,exCount-1);
+
+  // Plantillas de split por nº de días (grupos por día)
+  const splits={
+    3:[['Lunes','Empuje',['pecho','hombros','brazos']],['Miércoles','Tirón',['espalda','brazos']],['Viernes','Pierna y core',['piernas','core']]],
+    4:[['Lunes','Pecho y tríceps',['pecho','brazos']],['Martes','Espalda y bíceps',['espalda','brazos']],['Jueves','Pierna',['piernas','core']],['Viernes','Hombro y core',['hombros','core']]],
+    5:[['Lunes','Pecho',['pecho','brazos']],['Martes','Espalda',['espalda','brazos']],['Miércoles','Pierna',['piernas','core']],['Jueves','Hombro',['hombros','core']],['Viernes','Brazos y core',['brazos','core']]],
+    6:[['Lunes','Pecho',['pecho']],['Martes','Espalda',['espalda']],['Miércoles','Pierna',['piernas','core']],['Jueves','Hombro',['hombros']],['Viernes','Brazos',['brazos']],['Sábado','Core y full',['core','piernas']]]
+  };
+  const split=splits[days]||splits[4];
+
+  const routine=split.map(([day,label,groups])=>{
+    let chosen=[];
+    // repartir exCount entre los grupos del día
+    const perGroup=Math.max(1,Math.ceil(exCount/groups.length));
+    groups.forEach(g=>{ chosen=chosen.concat(pickExercises(g,perGroup,allowed,avoidIds)); });
+    // recorta al total y aplica el esquema de series/reps del objetivo
+    chosen=chosen.slice(0,exCount).map(e=>({...e, sets:sch.sets, reps:(e.muscle_group==='core'?e.reps:sch.reps)}));
+    return { name:`${day} - ${label}`, day, muscle:label, exercises:chosen };
+  }).filter(d=>d.exercises.length>0);
+
+  if(!routine.length){
+    hideLoading();
+    showToast('⚠️ Con ese equipo no hay suficientes ejercicios. Prueba otra opción.');
+    return;
+  }
+
+  appData.routine=routine; appData.routineCreatedAt=Date.now(); saveData();
+  showToast(`✅ Rutina de ${routine.length} días creada`,3000);
+  // resumen en el chat
+  let summary=`🎉 Rutina lista: ${routine.length} días · objetivo ${goal} · nivel ${level}.\nEsquema: ${sch.sets} series × ${sch.reps} reps · descanso ${sch.rest}.\nEquipo: ${equip}.`;
+  if(warnings.length) summary+='\n\n⚠️ Ajustes por tus notas: '+warnings.join(' ');
+  summary+='\n\nVe a 💪 Rutina, toca un ejercicio para ver fotos y técnica.';
+  addChatBubble('ai',summary);
+  switchView('routine');
+}
+
+// ═══════════════════════════════════
+// ASISTENTE LOCAL (base de conocimiento, funciona sin internet)
+// ═══════════════════════════════════
 function addChatBubble(role,text){
   const area=document.getElementById('chatArea');
-  const div=document.createElement('div'); div.className=`ai-bubble ${role}`; div.textContent=text;
+  const div=document.createElement('div'); div.className=`ai-bubble ${role}`;
+  div.style.whiteSpace='pre-line'; div.textContent=text;
   area.appendChild(div); area.scrollTop=area.scrollHeight; return div;
 }
-async function sendChat(){
+
+function localCoachReply(msg){
+  const m=msg.toLowerCase();
+  const stale=getStaleExercises().map(s=>s.name);
+  const weeks=Math.floor(daysSinceRoutineCreated()/7);
+
+  // Preguntas sobre datos personales
+  if(/récord|record|pr\b|máximo|maximo/.test(m)){
+    const prs=[]; const seen=new Set();
+    appData.workouts.forEach(w=>(w.exercises||[]).forEach(ex=>{const k=ex.id||ex.name; if(!seen.has(k)){seen.add(k); const pr=getPR(k); if(pr&&pr.topWeight>0)prs.push(`${ex.name}: ${pr.topWeight}kg`);}}));
+    return prs.length?`Tus récords actuales:\n${prs.map(p=>'🏅 '+p).join('\n')}`:'Aún no tienes récords registrados. Registra entrenamientos con peso para verlos. 💪';
+  }
+  if(/estanca|plateau|no progres|no subo|no avanzo/.test(m)){
+    if(stale.length) return `Tienes estancamiento en: ${stale.join(', ')}.\nOpciones: 1) subir 2,5-5 kg aunque bajen las reps; 2) añadir 1 serie; 3) cambiar el ejercicio (botón 🔄 en Rutina o en el ejercicio). La rotación cada 4-6 semanas evita mesetas.`;
+    return 'No detecto estancamiento ahora mismo 👍. Para seguir progresando aplica sobrecarga progresiva: cada semana intenta +1 rep o +2,5 kg en los básicos.';
+  }
+  if(/descanso|rest|cuánto espero|cuanto espero|entre series/.test(m)){
+    return 'Descanso entre series:\n• Fuerza (3-6 reps): 2-3 min\n• Hipertrofia (8-12): 60-90 s\n• Resistencia/definición (15+): 30-45 s\nDescansa lo suficiente para mantener la técnica.';
+  }
+  if(/proteína|proteina|comer|dieta|nutrici|calor/.test(m)){
+    return 'Nutrición básica:\n• Proteína: ~1,6-2,2 g por kg de peso al día.\n• Para ganar músculo: ligero superávit calórico. Para definir: ligero déficit.\n• Reparte la proteína en 3-4 comidas y prioriza alimentos enteros. No soy nutricionista: para un plan a medida consulta a un profesional.';
+  }
+  if(/calent|warm|antes de entrenar/.test(m)){
+    return 'Calentamiento (5-10 min):\n• 3-5 min de cardio suave.\n• Movilidad de las articulaciones que vas a usar.\n• 1-2 series de aproximación con poco peso del primer ejercicio.';
+  }
+  if(/cuánt|cuant|frecuencia|veces.*semana|días.*semana/.test(m)){
+    return 'Frecuencia recomendada:\n• Principiante: 3 días/semana cuerpo completo.\n• Intermedio: 4 días (torso/pierna o empuje/tirón).\n• Avanzado: 5-6 días.\nCada músculo idealmente 2 veces por semana. Descansa al menos 1-2 días.';
+  }
+  if(/rotar|cambiar.*ejercici|variar/.test(m)){
+    return `Rotación de ejercicios:\n• Mantén los básicos (sentadilla, press, peso muerto, dominadas).\n• Rota los accesorios cada 4-6 semanas o ante estancamiento.\nLlevas ${weeks} semana(s) con esta rutina. Usa el botón 🔄 en cualquier ejercicio para ver alternativas del mismo grupo.`;
+  }
+  if(/dolor|lesión|lesion|molestia|me duele/.test(m)){
+    return 'Si tienes dolor articular (no la fatiga muscular normal): para ese ejercicio, reduce el peso o cámbialo por una alternativa más cómoda con el botón 🔄. Si el dolor persiste varios días, consulta a un fisioterapeuta o médico. No fuerces una articulación dolorida.';
+  }
+  if(/cuánto peso|cuanto peso|qué peso|que peso|cuánto debo levantar/.test(m)){
+    return 'Elige un peso con el que completes las reps objetivo dejando 1-2 repeticiones "en reserva" (que podrías hacer pero paras). Si haces todas las reps con buena técnica, sube 2,5-5 kg la próxima vez. Eso es sobrecarga progresiva.';
+  }
+  // Técnica de un ejercicio concreto
+  const exMatch=allExercises.find(e=>m.includes(e.name.toLowerCase().split(' ')[0]) && e.name.toLowerCase().split(' ')[0].length>3);
+  if(exMatch && /cómo|como|técnica|tecnica|hacer/.test(m)){
+    return `${exMatch.emoji} ${exMatch.name}\n💡 ${exMatch.tips}\nObjetivo: ${exMatch.sets} series × ${exMatch.reps} reps.\nToca el ejercicio en tu rutina para ver las fotos paso a paso.`;
+  }
+  // Saludo
+  if(/hola|buenas|hey|qué tal|que tal/.test(m)){
+    return '¡Hola! 💪 Puedo ayudarte con: progresión y pesos, descansos, frecuencia, nutrición básica, calentamiento, qué hacer si te estancas, y técnica de los ejercicios. ¿Qué necesitas?';
+  }
+  // Fallback útil
+  return 'Puedo ayudarte con estos temas:\n• "¿Cuánto peso debo usar?"\n• "¿Cuánto descanso entre series?"\n• "Estoy estancado en press de banca"\n• "¿Cuánta proteína necesito?"\n• "¿Cómo se hace la sentadilla?"\n• "¿Cada cuánto cambio la rutina?"\nPregúntame sobre cualquiera de ellos.';
+}
+
+function sendChat(){
   const input=document.getElementById('chatInput'); const msg=input.value.trim(); if(!msg) return;
   input.value=''; addChatBubble('user',msg);
   const typing=document.createElement('div'); typing.className='typing'; typing.innerHTML='<span></span><span></span><span></span>';
   document.getElementById('chatArea').appendChild(typing); document.getElementById('chatArea').scrollTop=99999;
-  const sys=`Eres un entrenador personal y nutricionista experto. Responde en español de forma concisa y práctica. Rutina actual: ${JSON.stringify(appData.routine.map(r=>r.name))}. Entrenamientos: ${appData.workouts.length}. Máximo 3-4 frases, directo y útil.`;
-  try{
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:sys,messages:[{role:'user',content:msg}]})});
-    const data=await resp.json();
-    const reply=data.content?.map(b=>b.text||'').join('')||'No pude procesar, intenta de nuevo.';
-    typing.remove(); addChatBubble('ai',reply);
-  } catch(e){ typing.remove(); addChatBubble('ai','Error de conexión. Intenta de nuevo 🔄'); }
+  setTimeout(()=>{ typing.remove(); addChatBubble('ai',localCoachReply(msg)); },450);
 }
 
 // INIT
